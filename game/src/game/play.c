@@ -70,7 +70,7 @@ static V2f32 cameraPositionCallback() {
 }
 
 static void setUpActors(const Stage* _stage, u16 _palette) {
-  g_player = createPlayer(PAL2, _stage->startPosition);
+  g_player = createPlayer(_palette, _stage->startPosition);
 
   const V2f32 mine1Position = {
     _stage->startPosition.x + FIX32(200),  // x
