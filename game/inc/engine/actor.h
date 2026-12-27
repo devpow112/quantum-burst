@@ -41,7 +41,11 @@ typedef enum {
   ACTOR_STATE_DESTROYED
 } ActorState;
 
-typedef enum { ACTOR_CULL_NONE, ACTOR_CULL_SCROLL } ActorCullMode;
+typedef enum {
+  ACTOR_CULL_NONE,        // never culled
+  ACTOR_CULL_DEACTIVATE,  // inactive off screen, destroyed past destroy edges
+  ACTOR_CULL_DESTROY,     // destroyed once it has been on screen and leaves
+} ActorCullMode;
 
 struct _Actor;
 typedef struct _Actor Actor;

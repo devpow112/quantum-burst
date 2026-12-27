@@ -72,6 +72,7 @@ const SceneDefinition k_scene1 = {
   .spritePaletteIndex = PAL2,
   .actors = k_scene1Actors,
   .actorCount = sizeof(k_scene1Actors) / sizeof(k_scene1Actors[0]),
+  .destroyEdges = SCENE_EDGE_LEFT,
   .cameraPositionCallback = &cameraPositionCallback,
   .setUpCallback = &setUp,
   .updateCallback = &updateAutoScroll,
