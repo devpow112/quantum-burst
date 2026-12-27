@@ -218,7 +218,7 @@ static void collide(Actor* _actor, Actor* _other) {
 static const ActorDefinition k_playerDefinition = {
   .updateCallback = &update,
   .drawCallback = &draw,
-  .collideCallback = &collide,
+  .collisionCallback = &collide,
   .destroyCallback = &destroy,
   .cullMode = ACTOR_CULL_NONE,
   .category = ACTOR_CATEGORY_PLAYER,
@@ -246,7 +246,7 @@ void initPlayer() {
   g_player = NULL;  // the heap is reset on soft reset
 }
 
-void createPlayer(u16 _palette, V2f32 _position) {
+void createPlayer(u16 _paletteIndex, V2f32 _position) {
   PlayerData* data = malloc(sizeof(PlayerData));
 
   assert(data != NULL, "Failed to allocate player data");
@@ -258,7 +258,7 @@ void createPlayer(u16 _palette, V2f32 _position) {
 
   const s16 x = F32_toRoundedInt(_position.x) - g_playerSpriteOffset.x;
   const s16 y = F32_toRoundedInt(_position.y) - g_playerSpriteOffset.y;
-  const u16 attributes = TILE_ATTR(_palette, TRUE, FALSE, FALSE);
+  const u16 attributes = TILE_ATTR(_paletteIndex, TRUE, FALSE, FALSE);
 
   data->sprite =
     SPR_addSpriteExSafe(&k_shipSprite, x, y, attributes, PLAYER_SPRITE_FLAGS);

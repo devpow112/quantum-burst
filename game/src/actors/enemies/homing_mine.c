@@ -110,8 +110,8 @@ static void destroy(Actor* _actor) {
 static const ActorDefinition k_homingMineDefinition = {
   .updateCallback = &update,
   .drawCallback = &draw,
-  .stateCallback = &stateChanged,
-  .collideCallback = &collide,
+  .stateChangeCallback = &stateChanged,
+  .collisionCallback = &collide,
   .destroyCallback = &destroy,
   .cullMode = ACTOR_CULL_DEACTIVATE,
   .category = ACTOR_CATEGORY_ENEMY,
@@ -129,14 +129,14 @@ void initHomingMine() {
   g_homingMineSpeed = F32_div(FIX32(75), FIX32(getFrameRate()));
 }
 
-void createHomingMine(u16 _palette, V2f32 _position) {
+void createHomingMine(u16 _paletteIndex, V2f32 _position) {
   HomingMineData* data = malloc(sizeof(HomingMineData));
 
   assert(data != NULL, "Failed to allocate mine homing data");
 
   const s16 x = F32_toRoundedInt(_position.x) - g_homingMineSpriteOffset.x;
   const s16 y = F32_toRoundedInt(_position.y) - g_homingMineSpriteOffset.y;
-  const u16 attributes = TILE_ATTR(_palette, FALSE, FALSE, FALSE);
+  const u16 attributes = TILE_ATTR(_paletteIndex, FALSE, FALSE, FALSE);
 
   data->sprite = SPR_addSpriteExSafe(&k_mineSprite, x, y, attributes,
                                      HOMING_MINE_SPRITE_FLAGS);

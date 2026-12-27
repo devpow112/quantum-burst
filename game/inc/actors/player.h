@@ -31,7 +31,7 @@
 
 void initPlayer();
 
-void createPlayer(u16 _palette, V2f32 _position);
+void createPlayer(u16 _paletteIndex, V2f32 _position);
 
 // properties
 
