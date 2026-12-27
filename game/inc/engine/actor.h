@@ -20,13 +20,12 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-#ifndef __QUANTUM_BURST_ACTOR_H__
-#define __QUANTUM_BURST_ACTOR_H__
+#ifndef __QUANTUM_BURST_ENGINE_ACTOR_H__
+#define __QUANTUM_BURST_ENGINE_ACTOR_H__
 
 #include <genesis.h>
 
-#include "camera.h"
-#include "stage.h"
+#include "engine/camera.h"
 
 // entity
 
@@ -39,7 +38,7 @@ typedef enum {
 struct _Actor;
 typedef struct _Actor Actor;
 
-typedef void (*ActorUpdateCallback)(Actor* _actor, const Stage* _stage);
+typedef void (*ActorUpdateCallback)(Actor* _actor);
 typedef void (*ActorDrawCallback)(const Actor* _actor, const Camera* _camera);
 typedef void (*ActorStateCallback)(Actor* _actor);
 typedef void (*ActorDestroyCallback)(Actor* _actor);
@@ -56,25 +55,17 @@ struct _Actor {
 
 // life-cycle
 
-Actor* createActor(V2f32 _position, void* _data,
-                   ActorUpdateCallback _updateCallback,
-                   ActorDrawCallback _drawCallback,
-                   ActorStateCallback _stateCallback,
-                   ActorDestroyCallback _destroyCallback);
-
 void setUpActor(Actor* _actor, V2f32 _position, void* _data,
                 ActorUpdateCallback _updateCallback,
                 ActorDrawCallback _drawCallback,
                 ActorStateCallback _stateCallback,
                 ActorDestroyCallback _destroyCallback);
 
-void updateActor(Actor* _actor, const Stage* _stage);
+void updateActor(Actor* _actor);
 
 void drawActor(const Actor* _actor, const Camera* _camera);
 
 void tearDownActor(Actor* _actor);
-
-void destroyActor(Actor* _actor);
 
 // properties
 
@@ -98,4 +89,4 @@ V2f32 getDirectionTowardsActor(const Actor* _actor, const Actor* _target);
 
 f32 getDistanceBetweenActors(const Actor* _actor1, const Actor* _actor2);
 
-#endif  // __QUANTUM_BURST_ACTOR_H__
+#endif  // __QUANTUM_BURST_ENGINE_ACTOR_H__

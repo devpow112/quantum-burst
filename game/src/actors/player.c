@@ -22,12 +22,13 @@
 
 #include <genesis.h>
 
-#include "actor.h"
 #include "actors/player.h"
-#include "assert.h"
-#include "camera.h"
+#include "auto_scroll.h"
+#include "engine/actor.h"
+#include "engine/assert.h"
+#include "engine/camera.h"
+#include "engine/scene.h"
 #include "sprites.h"
-#include "stage.h"
 #include "utilities.h"
 
 // constants
@@ -44,6 +45,10 @@
 #define PLAYER_SPRITE_FLAGS                                                    \
   (SPR_FLAG_AUTO_VISIBILITY | SPR_FLAG_AUTO_VRAM_ALLOC |                       \
    SPR_FLAG_AUTO_TILE_UPLOAD)
+
+// global entities
+
+static Actor* g_player = NULL;
 
 // global properties
 
@@ -64,14 +69,13 @@ typedef struct {
 
 // private functions
 
-static void processMovement(Actor* _actor, PlayerData* _data,
-                            const Stage* _stage) {
+static void processMovement(Actor* _actor, PlayerData* _data) {
   V2f32 position = getActorPosition(_actor);
   const f32 previousPositionY = position.y;
   const u16 inputState = JOY_readJoypad(JOY_1);
   f16 bankDirection = _data->bankDirection;
 
-  position.x = position.x + _stage->speed;
+  position.x = position.x + getAutoScrollSpeed();
 
   if (inputState & BUTTON_LEFT) {
     position.x = position.x - g_playerVelocity;
@@ -89,10 +93,10 @@ static void processMovement(Actor* _actor, PlayerData* _data,
     position.y = position.y + g_playerVelocity;
   }
 
-  const f32 minimumX = _stage->minimumX + g_playerBuffer.x;
-  const f32 maximumX = _stage->maximumX - g_playerBuffer.x;
+  const f32 minimumX = getAutoScrollMinimumX() + g_playerBuffer.x;
+  const f32 maximumX = getAutoScrollMaximumX() - g_playerBuffer.x;
   const f32 minimumY = g_playerBuffer.y;
-  const f32 maximumY = FIX32(_stage->height) - g_playerBuffer.y;
+  const f32 maximumY = FIX32(getSceneStage()->height) - g_playerBuffer.y;
 
   position.x = clamp(position.x, minimumX, maximumX);
   position.y = clamp(position.y, minimumY, maximumY);
@@ -140,10 +144,10 @@ static void processDamage(PlayerData* _data) {
   _data->damageCooldown = damageCooldown;
 }
 
-static void update(Actor* _actor, const Stage* _stage) {
+static void update(Actor* _actor) {
   PlayerData* data = (PlayerData*)getActorData(_actor);
 
-  processMovement(_actor, data, _stage);
+  processMovement(_actor, data);
   processAttack(data);
   processDamage(data);
 }
@@ -190,6 +194,8 @@ static void destroy(Actor* _actor) {
 
   SPR_releaseSprite(data->sprite);
   free(data);
+
+  g_player = NULL;
 }
 
 // public functions
@@ -210,9 +216,10 @@ void initPlayer() {
   g_playerVelocity = F32_div(FIX32(120), FIX32(fps));
   g_playerBankingRate = F16_div(FIX16(20), FIX16(fps));
   g_playerFrameDeltaTime = F32_toFix16(getFrameDeltaTime());
+  g_player = NULL;  // the heap is reset on soft reset
 }
 
-Actor* createPlayer(u16 _palette, const V2f32 _position) {
+void createPlayer(u16 _palette, V2f32 _position) {
   PlayerData* data = malloc(sizeof(PlayerData));
 
   assert(data != NULL, "Failed to allocate player data");
@@ -230,7 +237,7 @@ Actor* createPlayer(u16 _palette, const V2f32 _position) {
   data->sprite =
     SPR_addSpriteExSafe(&k_shipSprite, x, y, attributes, PLAYER_SPRITE_FLAGS);
 
-  return createActor(_position, data, &update, &draw, NULL, &destroy);
+  g_player = createSceneActor(_position, data, &update, &draw, NULL, &destroy);
 }
 
 void doPlayerHit(Actor* _actor) {
@@ -257,4 +264,8 @@ u8 getPlayerRadius(const Actor* _actor) {
   const PlayerData* data = (const PlayerData*)getActorData(_actor);
 
   return data->radius;
+}
+
+Actor* getPlayer() {
+  return g_player;
 }

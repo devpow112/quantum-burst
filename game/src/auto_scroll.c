@@ -22,58 +22,48 @@
 
 #include <genesis.h>
 
-#include "actor.h"
-#include "camera.h"
-#include "stage.h"
+#include "auto_scroll.h"
 #include "utilities.h"
 
 // global properties
 
-static V2f32 g_cameraOffset;
+static f32 g_autoScrollScreenWidth;  // pixels
+static f32 g_autoScrollWidth;        // pixels
+static f32 g_autoScrollSpeed;        // pixels/frame
+static f32 g_autoScrollMinimumX;     // pixels
+static f32 g_autoScrollMaximumX;     // pixels
 
 // public functions
 
-void initCamera() {
-  g_cameraOffset.x = FIX32(VDP_getScreenWidth() / 2);
-  g_cameraOffset.y = FIX32(VDP_getScreenHeight() / 2);
+void initAutoScroll() {
+  g_autoScrollScreenWidth = FIX32(VDP_getScreenWidth());
 }
 
-void setUpCamera(Camera* _camera, CameraPositionCallback _positionCallback,
-                 bool _evaluateCallback) {
-  _camera->positionCallback = _positionCallback;
-  _camera->position.x = 0;
-  _camera->position.y = 0;
-
-  if (_evaluateCallback) {
-    updateCamera(_camera);
-  }
+void setUpAutoScroll(u16 _speed, u32 _width) {
+  g_autoScrollWidth = FIX32(_width);
+  g_autoScrollSpeed = F32_div(FIX32(_speed), FIX32(getFrameRate()));
+  g_autoScrollMinimumX = 0;
+  g_autoScrollMaximumX = g_autoScrollScreenWidth;
 }
 
-void updateCamera(Camera* _camera) {
-  CameraPositionCallback positionCallback = _camera->positionCallback;
+void updateAutoScroll() {
+  const f32 minimumX = g_autoScrollMinimumX + g_autoScrollSpeed;
+  const f32 maximumX = g_autoScrollMaximumX + g_autoScrollSpeed;
 
-  if (positionCallback == NULL) {
-    return;
-  }
-
-  const V2f32 newPosition = positionCallback();
-  const V2f32 position = {
-    newPosition.x - g_cameraOffset.x,  // x
-    newPosition.y - g_cameraOffset.y   // y
-  };
-
-  _camera->position = position;
+  g_autoScrollMinimumX =
+    clamp(minimumX, 0, g_autoScrollWidth - g_autoScrollScreenWidth);
+  g_autoScrollMaximumX =
+    clamp(maximumX, g_autoScrollScreenWidth, g_autoScrollWidth);
 }
 
-void tearDownCamera(Camera* _camera) {
-  // nothing so far
+f32 getAutoScrollSpeed() {
+  return g_autoScrollSpeed;
 }
 
-V2s32 getCameraPositionRounded(const Camera* _camera) {
-  const V2s32 positionRounded = {
-    F32_toRoundedInt(_camera->position.x),  // x
-    F32_toRoundedInt(_camera->position.y)   // y
-  };
+f32 getAutoScrollMinimumX() {
+  return g_autoScrollMinimumX;
+}
 
-  return positionRounded;
+f32 getAutoScrollMaximumX() {
+  return g_autoScrollMaximumX;
 }

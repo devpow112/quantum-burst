@@ -25,11 +25,12 @@
 #include "actors/enemies/homing_mine.h"
 #include "actors/enemies/mine.h"
 #include "actors/player.h"
-#include "camera.h"
+#include "auto_scroll.h"
+#include "engine/camera.h"
+#include "engine/log.h"
+#include "engine/scene.h"
+#include "engine/stage.h"
 #include "game.h"
-#include "log.h"
-#include "managed_actor.h"
-#include "stage.h"
 #include "utilities.h"
 
 // private functions
@@ -72,10 +73,11 @@ static void init(bool _hardReset) {
   initUtilities();
   initStage();
   initCamera();
+  initScene();
+  initAutoScroll();
   initPlayer();
   initMine();
   initHomingMine();
-  initManagedActors();
 
   log("initializing subsystems...done");
 }

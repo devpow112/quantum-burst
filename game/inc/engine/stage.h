@@ -20,33 +20,40 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-#ifndef __QUANTUM_BURST_CAMERA_H__
-#define __QUANTUM_BURST_CAMERA_H__
+#ifndef __QUANTUM_BURST_ENGINE_STAGE_H__
+#define __QUANTUM_BURST_ENGINE_STAGE_H__
 
 #include <genesis.h>
 
+#include "engine/camera.h"
+
 // entity
 
-typedef V2f32 (*CameraPositionCallback)();
+typedef struct {
+  const Palette* palette;
+  const TileSet* tileSet;
+  const MapDefinition* map;
+  u16 paletteIndex;
+} StageDefinition;
 
 typedef struct {
-  V2f32 position;
-  CameraPositionCallback positionCallback;
-} Camera;
+  Map* map;
+  Camera camera;
+  u32 width;   // pixels
+  u32 height;  // pixels
+} Stage;
 
 // life-cycle
 
-void initCamera();
+void initStage();
 
-void setUpCamera(Camera* _camera, CameraPositionCallback _positionCallback,
-                 bool _evaluateCallback);
+void setUpStage(Stage* _stage, const StageDefinition* _definition,
+                CameraPositionCallback _cameraPositionCallback);
 
-void updateCamera(Camera* _camera);
+void updateStage(Stage* _stage);
 
-void tearDownCamera(Camera* _camera);
+void drawStage(const Stage* _stage);
 
-// properties
+void tearDownStage(Stage* _stage);
 
-V2s32 getCameraPositionRounded(const Camera* _camera);
-
-#endif  // __QUANTUM_BURST_CAMERA_H__
+#endif  // __QUANTUM_BURST_ENGINE_STAGE_H__

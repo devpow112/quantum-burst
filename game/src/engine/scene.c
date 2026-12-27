@@ -1,0 +1,239 @@
+// MIT License
+//
+// Copyright (c) 2026 Devon Powell
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in
+// all copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
+
+#include <genesis.h>
+
+#include "engine/actor.h"
+#include "engine/assert.h"
+#include "engine/scene.h"
+#include "engine/stage.h"
+
+// constants
+
+#define SCENE_CULL_MARGIN (FIX32(32))  // pixels
+
+// entity
+
+struct _SceneActor;
+typedef struct _SceneActor SceneActor;
+
+struct _SceneActor {
+  Actor actor;
+  SceneActor* previous;
+  SceneActor* next;
+  bool culled;
+};
+
+// global entities
+
+static Stage g_sceneStage;
+
+// global properties
+
+static const SceneDefinition* g_sceneDefinition = NULL;
+static SceneActor* g_firstSceneActor = NULL;
+static SceneActor* g_lastSceneActor = NULL;
+static f32 g_sceneScreenWidth;  // pixels
+
+// private functions
+
+static void cullSceneActor(SceneActor* _sceneActor) {
+  Actor* actor = &_sceneActor->actor;
+
+  if (isActorState(actor, ACTOR_STATE_DESTROYED)) {
+    return;
+  }
+
+  const f32 positionX = getActorPositionX(actor);
+  const f32 minimumX = g_sceneStage.camera.position.x;
+  const f32 maximumX = minimumX + g_sceneScreenWidth;
+
+  if (positionX < minimumX - SCENE_CULL_MARGIN) {
+    setActorState(actor, ACTOR_STATE_DESTROYED);
+  } else if (positionX > maximumX + SCENE_CULL_MARGIN) {
+    if (isActorState(actor, ACTOR_STATE_ACTIVE)) {
+      _sceneActor->culled = TRUE;
+
+      setActorState(actor, ACTOR_STATE_INACTIVE);
+    }
+  } else if (_sceneActor->culled) {
+    _sceneActor->culled = FALSE;
+
+    setActorState(actor, ACTOR_STATE_ACTIVE);
+  }
+}
+
+static void updateSceneActors() {
+  SceneActor* sceneActor = g_firstSceneActor;
+
+  while (sceneActor != NULL) {
+    Actor* actor = &sceneActor->actor;
+    SceneActor* sceneActorNext = sceneActor->next;
+
+    cullSceneActor(sceneActor);
+    updateActor(actor);
+
+    // removed right away so destroyed actors are never drawn
+    if (isActorState(actor, ACTOR_STATE_DESTROYED)) {
+      SceneActor* sceneActorPrevious = sceneActor->previous;
+
+      tearDownActor(actor);
+
+      if (sceneActorPrevious) {
+        sceneActorPrevious->next = sceneActorNext;
+      } else {
+        g_firstSceneActor = sceneActorNext;
+      }
+
+      if (sceneActorNext) {
+        sceneActorNext->previous = sceneActorPrevious;
+      } else {
+        g_lastSceneActor = sceneActorPrevious;
+      }
+
+      free(sceneActor);
+    }
+
+    sceneActor = sceneActorNext;
+  }
+}
+
+static void drawSceneActors() {
+  SceneActor* sceneActor = g_firstSceneActor;
+
+  while (sceneActor != NULL) {
+    drawActor(&sceneActor->actor, &g_sceneStage.camera);
+
+    sceneActor = sceneActor->next;
+  }
+}
+
+static void destroySceneActors() {
+  SceneActor* sceneActor = g_firstSceneActor;
+
+  while (sceneActor != NULL) {
+    tearDownActor(&sceneActor->actor);
+
+    SceneActor* sceneActorNext = sceneActor->next;
+
+    free(sceneActor);
+
+    sceneActor = sceneActorNext;
+  }
+
+  g_firstSceneActor = NULL;
+  g_lastSceneActor = NULL;
+}
+
+// public functions
+
+void initScene() {
+  // SGDK resets the heap on soft reset, so any old actors are already gone
+  g_sceneDefinition = NULL;
+  g_firstSceneActor = NULL;
+  g_lastSceneActor = NULL;
+  g_sceneScreenWidth = FIX32(VDP_getScreenWidth());
+}
+
+void loadScene(const SceneDefinition* _definition) {
+  const u16 spritePaletteIndex = _definition->spritePaletteIndex;
+
+  g_sceneDefinition = _definition;
+
+  PAL_setPalette(spritePaletteIndex, _definition->spritePalette->data, DMA);
+  setUpStage(&g_sceneStage, &_definition->stage,
+             _definition->cameraPositionCallback);
+
+  if (_definition->setUpCallback != NULL) {
+    _definition->setUpCallback();
+  }
+
+  const SceneActorDefinition* actor = _definition->actors;
+  u16 count = _definition->actorCount;
+
+  while (count--) {
+    const V2f32 position = {
+      FIX32(actor->position.x),  // x
+      FIX32(actor->position.y)   // y
+    };
+
+    actor->create(spritePaletteIndex, position);
+    actor++;
+  }
+
+  updateStage(&g_sceneStage);
+}
+
+void updateScene() {
+  if (g_sceneDefinition->updateCallback != NULL) {
+    g_sceneDefinition->updateCallback();
+  }
+
+  updateSceneActors();
+  updateStage(&g_sceneStage);
+}
+
+void drawScene() {
+  drawStage(&g_sceneStage);
+  drawSceneActors();
+}
+
+void unloadScene() {
+  destroySceneActors();
+  tearDownStage(&g_sceneStage);
+
+  g_sceneDefinition = NULL;
+}
+
+Actor* createSceneActor(V2f32 _position, void* _data,
+                        ActorUpdateCallback _updateCallback,
+                        ActorDrawCallback _drawCallback,
+                        ActorStateCallback _stateCallback,
+                        ActorDestroyCallback _destroyCallback) {
+  SceneActor* sceneActor = malloc(sizeof(SceneActor));
+
+  assert(sceneActor != NULL, "Failed to allocate scene actor");
+
+  Actor* actor = &sceneActor->actor;
+
+  setUpActor(actor, _position, _data, _updateCallback, _drawCallback,
+             _stateCallback, _destroyCallback);
+
+  sceneActor->next = NULL;
+  sceneActor->culled = FALSE;
+
+  if (g_firstSceneActor == NULL) {
+    sceneActor->previous = NULL;
+    g_firstSceneActor = sceneActor;
+    g_lastSceneActor = sceneActor;
+  } else {
+    sceneActor->previous = g_lastSceneActor;
+    g_lastSceneActor->next = sceneActor;
+    g_lastSceneActor = sceneActor;
+  }
+
+  return actor;
+}
+
+const Stage* getSceneStage() {
+  return &g_sceneStage;
+}

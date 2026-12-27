@@ -22,24 +22,9 @@
 
 #include <genesis.h>
 
-#include "actor.h"
-#include "assert.h"
+#include "engine/actor.h"
 
 // public functions
-
-Actor* createActor(V2f32 _position, void* _data,
-                   ActorUpdateCallback _updateCallback,
-                   ActorDrawCallback _drawCallback,
-                   ActorStateCallback _stateCallback,
-                   ActorDestroyCallback _destroyCallback) {
-  Actor* actor = malloc(sizeof(Actor));
-
-  assert(actor != NULL, "Failed to allocate actor");
-  setUpActor(actor, _position, _data, _updateCallback, _drawCallback,
-             _stateCallback, _destroyCallback);
-
-  return actor;
-}
 
 void setUpActor(Actor* _actor, V2f32 _position, void* _data,
                 ActorUpdateCallback _updateCallback,
@@ -55,13 +40,12 @@ void setUpActor(Actor* _actor, V2f32 _position, void* _data,
   _actor->destroyCallback = _destroyCallback;
 }
 
-void updateActor(Actor* _actor, const Stage* _stage) {
-  if (_actor == NULL || _actor->updateCallback == NULL || _stage == NULL ||
-      _actor->state != ACTOR_STATE_ACTIVE) {
+void updateActor(Actor* _actor) {
+  if (_actor->updateCallback == NULL || _actor->state != ACTOR_STATE_ACTIVE) {
     return;
   }
 
-  _actor->updateCallback(_actor, _stage);
+  _actor->updateCallback(_actor);
 }
 
 void drawActor(const Actor* _actor, const Camera* _camera) {
@@ -80,11 +64,6 @@ void tearDownActor(Actor* _actor) {
 
   _actor->state = ACTOR_STATE_DESTROYED;
   _actor->data = NULL;
-}
-
-void destroyActor(Actor* _actor) {
-  tearDownActor(_actor);
-  free(_actor);
 }
 
 V2f32 getActorPosition(const Actor* _actor) {

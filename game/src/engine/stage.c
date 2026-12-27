@@ -22,61 +22,57 @@
 
 #include <genesis.h>
 
-#include "camera.h"
-#include "maps.h"
-#include "stage.h"
-#include "utilities.h"
+#include "engine/camera.h"
+#include "engine/stage.h"
 
 // global properties
 
-static f32 g_stageScreenWidth;  // pixels
+static V2f32 g_stageScreenSize;  // pixels
 
 // public functions
 
 void initStage() {
-  g_stageScreenWidth = FIX32(VDP_getScreenWidth());
+  g_stageScreenSize.x = FIX32(VDP_getScreenWidth());
+  g_stageScreenSize.y = FIX32(VDP_getScreenHeight());
 }
 
-void setUpStage(Stage* _stage, u16 _palette) {
-  VDP_loadTileSet(&k_stage1TileSet, TILE_USER_INDEX, DMA);
-
+void setUpStage(Stage* _stage, const StageDefinition* _definition,
+                CameraPositionCallback _cameraPositionCallback) {
+  const MapDefinition* map = _definition->map;
+  const u16 paletteIndex = _definition->paletteIndex;
   const u16 attributes =
-    TILE_ATTR_FULL(_palette, FALSE, FALSE, FALSE, TILE_USER_INDEX);
+    TILE_ATTR_FULL(paletteIndex, FALSE, FALSE, FALSE, TILE_USER_INDEX);
 
-  _stage->map = MAP_create(&k_stage1Map, BG_B, attributes);
+  PAL_setPalette(paletteIndex, _definition->palette->data, DMA);
+  VDP_loadTileSet(_definition->tileSet, TILE_USER_INDEX, DMA);
 
-  const f32 fps = FIX32(getFrameRate());
+  _stage->map = MAP_create(map, BG_B, attributes);
+  _stage->width = map->w * 128;
+  _stage->height = map->h * 128;
 
-  _stage->width = k_stage1Map.w * 128;
-  _stage->height = k_stage1Map.h * 128;
-  _stage->minimumX = 0;
-  _stage->maximumX = _stage->minimumX + g_stageScreenWidth;
-  _stage->speed = F32_div(FIX32(120), fps);
-
-  const V2f32 position = {
-    0,                         // x
-    FIX32(_stage->height / 2)  // y
-  };
-
-  _stage->startPosition = position;
+  setUpCamera(&_stage->camera, _cameraPositionCallback, FALSE);
 }
 
 void updateStage(Stage* _stage) {
-  const f32 width = FIX32(_stage->width);
-  const f32 speed = _stage->speed;
-  const f32 minimumX = _stage->minimumX + speed;
-  const f32 maximumX = _stage->maximumX + speed;
+  Camera* camera = &_stage->camera;
 
-  _stage->minimumX = clamp(minimumX, 0, width - g_stageScreenWidth);
-  _stage->maximumX = clamp(maximumX, g_stageScreenWidth, width);
+  updateCamera(camera);
+
+  // keep the view inside the map
+  const f32 maximumX = FIX32(_stage->width) - g_stageScreenSize.x;
+  const f32 maximumY = FIX32(_stage->height) - g_stageScreenSize.y;
+
+  camera->position.x = clamp(camera->position.x, 0, maximumX);
+  camera->position.y = clamp(camera->position.y, 0, maximumY);
 }
 
-void drawStage(const Stage* _stage, const Camera* _camera) {
-  const V2s32 position = getCameraPositionRounded(_camera);
+void drawStage(const Stage* _stage) {
+  const V2s32 position = getCameraPositionRounded(&_stage->camera);
 
   MAP_scrollTo(_stage->map, position.x, position.y);
 }
 
 void tearDownStage(Stage* _stage) {
+  tearDownCamera(&_stage->camera);
   MAP_release(_stage->map);
 }

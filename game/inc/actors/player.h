@@ -25,13 +25,13 @@
 
 #include <genesis.h>
 
-#include "actor.h"
+#include "engine/actor.h"
 
 // life-cycle
 
 void initPlayer();
 
-Actor* createPlayer(u16 _palette, V2f32 _position);
+void createPlayer(u16 _palette, V2f32 _position);
 
 // actions
 
@@ -40,5 +40,7 @@ void doPlayerHit(Actor* _actor);
 // properties
 
 u8 getPlayerRadius(const Actor* _actor);
+
+Actor* getPlayer();
 
 #endif  // __QUANTUM_BURST_ACTORS_PLAYER_H__

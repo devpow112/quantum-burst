@@ -20,18 +20,25 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+#ifndef __QUANTUM_BURST_AUTO_SCROLL_H__
+#define __QUANTUM_BURST_AUTO_SCROLL_H__
+
 #include <genesis.h>
 
-#include "assert.h"
+// life-cycle
 
-void _assert(bool _exp, const char* _file, u16 _line, const char* _function,
-             const char* _msg) {
-  if (_exp) {
-    return;
-  }
+void initAutoScroll();
 
-  char location[256] = {0};
+void setUpAutoScroll(u16 _speed, u32 _width);  // pixels/second, pixels
 
-  sprintf(location, "[%s:%d] %s", _file, _line, _function);
-  SYS_die(location, _msg);
-}
+void updateAutoScroll();
+
+// properties
+
+f32 getAutoScrollSpeed();  // pixels/frame
+
+f32 getAutoScrollMinimumX();
+
+f32 getAutoScrollMaximumX();
+
+#endif  // __QUANTUM_BURST_AUTO_SCROLL_H__

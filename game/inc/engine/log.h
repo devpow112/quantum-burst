@@ -20,29 +20,15 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-#ifndef __QUANTUM_BURST_MANAGED_ACTOR_H__
-#define __QUANTUM_BURST_MANAGED_ACTOR_H__
+#ifndef __QUANTUM_BURST_ENGINE_LOG_H__
+#define __QUANTUM_BURST_ENGINE_LOG_H__
 
 #include <genesis.h>
 
-#include "actor.h"
-#include "camera.h"
-#include "stage.h"
+#ifdef DEBUG
+#define log(_format, ...) (kprintf(_format, ##__VA_ARGS__))
+#else
+#define log(_format, ...)
+#endif
 
-// life-cycle
-
-void initManagedActors();
-
-void createManagedActor(V2f32 _position, void* _data,
-                        ActorUpdateCallback _updateCallback,
-                        ActorDrawCallback _drawCallback,
-                        ActorStateCallback _stateCallback,
-                        ActorDestroyCallback _destroyCallback);
-
-void updateManagedActors(const Stage* _stage);
-
-void drawManagedActors(const Camera* _camera);
-
-void destroyManagedActors();
-
-#endif  // __QUANTUM_BURST_MANAGED_ACTOR_H__
+#endif  // __QUANTUM_BURST_ENGINE_LOG_H__

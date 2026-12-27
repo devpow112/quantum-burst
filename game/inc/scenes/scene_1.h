@@ -20,23 +20,13 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-#ifndef __QUANTUM_BURST_ASSERT_H__
-#define __QUANTUM_BURST_ASSERT_H__
+#ifndef __QUANTUM_BURST_SCENES_SCENE_1_H__
+#define __QUANTUM_BURST_SCENES_SCENE_1_H__
 
 #include <genesis.h>
 
-void _assert(bool _exp, const char* _file, u16 _line, const char* _function,
-             const char* _msg);
+#include "engine/scene.h"
 
-#ifdef assert
-#undef assert
-#endif
+extern const SceneDefinition k_scene1;
 
-#ifdef DEBUG
-#define assert(_exp, _msg)                                                     \
-  (_assert(!!(_exp), __FILE__, __LINE__, __FUNCTION__, _msg))
-#else
-#define assert(_exp, _msg)
-#endif
-
-#endif  // __QUANTUM_BURST_ASSERT_H__
+#endif  // __QUANTUM_BURST_SCENES_SCENE_1_H__
