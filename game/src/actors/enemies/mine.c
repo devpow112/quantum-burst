@@ -116,8 +116,8 @@ void createMine(u16 _palette, V2f32 _position, Actor* _player) {
   data->player = _player;
   data->exploded = FALSE;
 
-  const f32 x = F32_toRoundedInt(_position.x) + g_mineSpriteOffset.x;
-  const f32 y = F32_toRoundedInt(_position.y) + g_mineSpriteOffset.y;
+  const s16 x = F32_toRoundedInt(_position.x) - g_mineSpriteOffset.x;
+  const s16 y = F32_toRoundedInt(_position.y) - g_mineSpriteOffset.y;
   const u16 attributes = TILE_ATTR(_palette, FALSE, FALSE, FALSE);
 
   data->sprite =

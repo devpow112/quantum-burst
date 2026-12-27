@@ -229,8 +229,8 @@ Actor* createPlayer(u16 _palette, const V2f32 _position) {
   data->health = PLAYER_HEALTH_DEFAULT;
   data->radius = k_shipSprite.w / 2;
 
-  const u16 x = F32_toRoundedInt(_position.x) + g_playerSpriteOffset.x;
-  const u16 y = F32_toRoundedInt(_position.y) + g_playerSpriteOffset.y;
+  const s16 x = F32_toRoundedInt(_position.x) - g_playerSpriteOffset.x;
+  const s16 y = F32_toRoundedInt(_position.y) - g_playerSpriteOffset.y;
   const u16 attributes = TILE_ATTR(_palette, TRUE, FALSE, FALSE);
 
   data->sprite =
