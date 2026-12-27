@@ -86,11 +86,7 @@ void updateManagedActors(const Stage* _stage) {
 
   while (managedActor != NULL) {
     if (managedActor->cleanUp) {
-      Actor* actor = &managedActor->actor;
-
-      if (actor->destroyCallback != NULL) {
-        actor->destroyCallback(actor);
-      }
+      tearDownActor(&managedActor->actor);
 
       ManagedActor* managedActorNext = managedActor->next;
       ManagedActor* managedActorPrevious = managedActor->previous;
@@ -138,11 +134,7 @@ void destroyManagedActors() {
   ManagedActor* managedActor = g_firstManagedActor;
 
   while (managedActor != NULL) {
-    Actor* actor = &managedActor->actor;
-
-    if (actor->destroyCallback != NULL) {
-      actor->destroyCallback(actor);
-    }
+    tearDownActor(&managedActor->actor);
 
     ManagedActor* managedActorNext = managedActor->next;
 
