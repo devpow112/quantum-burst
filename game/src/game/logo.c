@@ -25,6 +25,10 @@
 #include "game.h"
 #include "utilities.h"
 
+// constants
+
+#define LOGO_DURATION (FIX16(3))  // seconds
+
 // private functions
 
 static void setUpGameLogo() {
@@ -38,7 +42,7 @@ void processGameLogo() {
   setUpGameLogo();
   showText("LOGO", 14);
 
-  u8 timer = 200;
+  u16 timer = secondsToFrames(LOGO_DURATION);
 
   while (isGameState(STATE_LOGO)) {
     timer--;
