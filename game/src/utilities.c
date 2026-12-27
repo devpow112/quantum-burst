@@ -43,12 +43,12 @@ void initUtilities() {
   g_utiltiesFrameDeltaTime = F32_div(FIX32(1), FIX32(fps));
 }
 
-void showText(char _text[], u8 _column) {
-  VDP_drawText(_text, 20 - strlen(_text) / 2, _column);
+void showText(char _text[], u8 _row) {
+  VDP_drawText(_text, 20 - strlen(_text) / 2, _row);
 }
 
-void clearText(u8 _column) {
-  VDP_clearText(0, _column, 32);
+void clearText(u8 _row) {
+  VDP_clearTextLine(_row);
 }
 
 u8 getFrameRate() {
