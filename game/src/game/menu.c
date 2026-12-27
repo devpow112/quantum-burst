@@ -47,22 +47,20 @@ static void joyHandlerMenu(u16 _joy, u16 _changed, u16 _state) {
 
 static void doFlash() {
   const u16 flashFrameCount = secondsToFrames(FLASH_TIME);
-  u16 flashPallet[32] = {0x0FFF, 0x0FFF, 0x0FFF, 0x0FFF, 0x0FFF, 0x0FFF, 0x0FFF,
-                         0x0FFF, 0x0FFF, 0x0FFF, 0x0FFF, 0x0FFF, 0x0FFF, 0x0FFF,
-                         0x0FFF, 0x0FFF, 0x0FFF, 0x0FFF, 0x0FFF, 0x0FFF, 0x0FFF,
-                         0x0FFF, 0x0FFF, 0x0FFF, 0x0FFF, 0x0FFF, 0x0FFF, 0x0FFF,
-                         0x0FFF, 0x0FFF, 0x0FFF, 0x0FFF};
+  u16 flashPalette[32];
 
-  PAL_fadeTo(0, 31, flashPallet, flashFrameCount, TRUE);
+  memsetU16(flashPalette, 0x0FFF, 32);
+  PAL_fadeTo(0, 31, flashPalette, flashFrameCount, TRUE);
 
   while (PAL_isDoingFade()) {
     SPR_update();
     SYS_doVBlankProcess();
   }
 
-  memset(flashPallet, palette_black[0], sizeof(u16) * 15);
-  memcpy(&flashPallet[16], k_titleSprite.palette->data, sizeof(u16) * 16);
-  PAL_fadeTo(0, 31, flashPallet, flashFrameCount, TRUE);
+  // color 15 stays white so text drawn with PAL0 remains visible
+  memsetU16(flashPalette, palette_black[0], 15);
+  memcpy(&flashPalette[16], k_titleSprite.palette->data, sizeof(u16) * 16);
+  PAL_fadeTo(0, 31, flashPalette, flashFrameCount, TRUE);
 
   while (PAL_isDoingFade()) {
     SPR_update();
