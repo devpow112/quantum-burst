@@ -41,6 +41,7 @@ struct _SceneActor {
   SceneActor* previous;
   SceneActor* next;
   bool culled;
+  bool seen;
 };
 
 // global entities
@@ -52,25 +53,56 @@ static Stage g_sceneStage;
 static const SceneDefinition* g_sceneDefinition = NULL;
 static SceneActor* g_firstSceneActor = NULL;
 static SceneActor* g_lastSceneActor = NULL;
-static f32 g_sceneScreenWidth;  // pixels
+static V2f32 g_sceneScreenSize;  // pixels
 
 // private functions
 
+// a full screen beyond the view in any direction
+static bool isFarFromView(V2f32 _position, V2f32 _view) {
+  const V2f32 size = g_sceneScreenSize;
+
+  return _position.x < _view.x - size.x || _position.x > _view.x + 2 * size.x ||
+         _position.y < _view.y - size.y || _position.y > _view.y + 2 * size.y;
+}
+
 static void cullSceneActor(SceneActor* _sceneActor) {
   Actor* actor = &_sceneActor->actor;
+  const ActorCullMode cullMode = actor->definition->cullMode;
 
-  if (actor->definition->cullMode == ACTOR_CULL_NONE ||
+  if (cullMode == ACTOR_CULL_NONE ||
       isActorState(actor, ACTOR_STATE_DESTROYED)) {
     return;
   }
 
-  const f32 positionX = getActorPositionX(actor);
-  const f32 minimumX = g_sceneStage.camera.position.x;
-  const f32 maximumX = minimumX + g_sceneScreenWidth;
+  const V2f32 position = getActorPosition(actor);
+  const V2f32 view = g_sceneStage.camera.position;
+  const bool beforeX = position.x < view.x - SCENE_CULL_MARGIN;
+  const bool afterX =
+    position.x > view.x + g_sceneScreenSize.x + SCENE_CULL_MARGIN;
+  const bool beforeY = position.y < view.y - SCENE_CULL_MARGIN;
+  const bool afterY =
+    position.y > view.y + g_sceneScreenSize.y + SCENE_CULL_MARGIN;
+  const bool outside = beforeX || afterX || beforeY || afterY;
 
-  if (positionX < minimumX - SCENE_CULL_MARGIN) {
+  if (cullMode == ACTOR_CULL_DESTROY) {
+    if (!outside) {
+      _sceneActor->seen = TRUE;
+    } else if (_sceneActor->seen || isFarFromView(position, view)) {
+      setActorState(actor, ACTOR_STATE_DESTROYED);
+    }
+
+    return;
+  }
+
+  const SceneEdges edges = g_sceneDefinition->destroyEdges;
+  const bool destroy = ((edges & SCENE_EDGE_LEFT) && beforeX) ||
+                       ((edges & SCENE_EDGE_RIGHT) && afterX) ||
+                       ((edges & SCENE_EDGE_TOP) && beforeY) ||
+                       ((edges & SCENE_EDGE_BOTTOM) && afterY);
+
+  if (destroy) {
     setActorState(actor, ACTOR_STATE_DESTROYED);
-  } else if (positionX > maximumX + SCENE_CULL_MARGIN) {
+  } else if (outside) {
     if (isActorState(actor, ACTOR_STATE_ACTIVE)) {
       _sceneActor->culled = TRUE;
 
@@ -178,7 +210,8 @@ void initScene() {
   g_sceneDefinition = NULL;
   g_firstSceneActor = NULL;
   g_lastSceneActor = NULL;
-  g_sceneScreenWidth = FIX32(VDP_getScreenWidth());
+  g_sceneScreenSize.x = FIX32(VDP_getScreenWidth());
+  g_sceneScreenSize.y = FIX32(VDP_getScreenHeight());
 }
 
 void loadScene(const SceneDefinition* _definition) {
@@ -244,6 +277,7 @@ Actor* createSceneActor(const ActorDefinition* _definition, V2f32 _position,
 
   sceneActor->next = NULL;
   sceneActor->culled = FALSE;
+  sceneActor->seen = FALSE;
 
   if (g_firstSceneActor == NULL) {
     sceneActor->previous = NULL;

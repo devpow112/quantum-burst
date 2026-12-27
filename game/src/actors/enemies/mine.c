@@ -83,7 +83,7 @@ static const ActorDefinition k_mineDefinition = {
   .stateCallback = &stateChanged,
   .collideCallback = &collide,
   .destroyCallback = &destroy,
-  .cullMode = ACTOR_CULL_SCROLL,
+  .cullMode = ACTOR_CULL_DEACTIVATE,
   .category = ACTOR_CATEGORY_ENEMY,
 };
 

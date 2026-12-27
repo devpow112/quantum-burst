@@ -29,7 +29,17 @@
 #include "engine/camera.h"
 #include "engine/stage.h"
 
+// constants
+
+#define SCENE_EDGE_NONE 0
+#define SCENE_EDGE_LEFT (1 << 0)
+#define SCENE_EDGE_RIGHT (1 << 1)
+#define SCENE_EDGE_TOP (1 << 2)
+#define SCENE_EDGE_BOTTOM (1 << 3)
+
 // entity
+
+typedef u8 SceneEdges;
 
 typedef void (*SceneCallback)();
 typedef void (*SceneActorCreateCallback)(u16 _palette, V2f32 _position);
@@ -45,6 +55,7 @@ typedef struct {
   u16 spritePaletteIndex;
   const SceneActorDefinition* actors;
   u16 actorCount;
+  SceneEdges destroyEdges;  // actors culled past these edges are destroyed
   CameraPositionCallback cameraPositionCallback;
   SceneCallback setUpCallback;   // after the stage, before actors spawn
   SceneCallback updateCallback;  // before actors update
