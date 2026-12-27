@@ -61,14 +61,10 @@ static void update(Actor* _actor, const Stage* _stage) {
   }
 
   Actor* player = data->player;
-  V2f32 position = getActorPosition(_actor);
-  const V2f32 playerPosition = getActorPosition(player);
-  const f32 deltaX = position.x - playerPosition.x;
-  const f32 deltaY = position.y - playerPosition.y;
   const u8 radius = getPlayerRadius(player);
   const f32 homingRadius = FIX32(g_homingMineHomingRadius + radius);
   const f32 explodeRadius = FIX32(g_homingMineExplosionRadius + radius);
-  const f32 magnitude = (f32)getApproximatedDistance((s32)deltaX, (s32)deltaY);
+  const f32 magnitude = getDistanceBetweenActors(_actor, player);
 
   if (magnitude <= explodeRadius) {
     exploded = TRUE;
@@ -76,11 +72,11 @@ static void update(Actor* _actor, const Stage* _stage) {
     setManagedActorCleanUp(_actor);
     doPlayerHit(player);
   } else if (magnitude <= homingRadius) {
-    const f32 speedX = F32_mul(F32_div(deltaX, magnitude), g_homingMineSpeed);
-    const f32 speedY = F32_mul(F32_div(deltaY, magnitude), g_homingMineSpeed);
+    const V2f32 direction = getDirectionTowardsActor(_actor, player);
+    V2f32 position = getActorPosition(_actor);
 
-    position.x = position.x - speedX;
-    position.y = position.y - speedY;
+    position.x = position.x + F32_mul(direction.x, g_homingMineSpeed);
+    position.y = position.y + F32_mul(direction.y, g_homingMineSpeed);
 
     setActorPosition(_actor, position);
   }
