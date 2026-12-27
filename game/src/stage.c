@@ -27,10 +27,14 @@
 #include "stage.h"
 #include "utilities.h"
 
+// global properties
+
+static f32 g_stageScreenWidth;  // pixels
+
 // public functions
 
 void initStage() {
-  // nothing so far
+  g_stageScreenWidth = FIX32(VDP_getScreenWidth());
 }
 
 void setUpStage(Stage* _stage, u16 _palette) {
@@ -39,12 +43,11 @@ void setUpStage(Stage* _stage, u16 _palette) {
   _stage->map = MAP_create(&k_stage1Map, BG_B, attributes);
 
   const f32 fps = FIX32(getFrameRate());
-  const f32 screenWidth = FIX32(VDP_getScreenWidth());
 
   _stage->width = k_stage1Map.w * 128;
   _stage->height = k_stage1Map.h * 128;
   _stage->minimumX = 0;
-  _stage->maximumX = _stage->minimumX + screenWidth;
+  _stage->maximumX = _stage->minimumX + g_stageScreenWidth;
   _stage->speed = F32_div(FIX32(120), fps);
 
   const V2f32 position = {
@@ -58,18 +61,11 @@ void setUpStage(Stage* _stage, u16 _palette) {
 void updateStage(Stage* _stage) {
   const f32 width = FIX32(_stage->width);
   const f32 speed = _stage->speed;
-  const f32 screenWidth = FIX32(VDP_getScreenWidth());
-  const f32 minimumXLow = 0;
-  const f32 minimumXHigh = width - screenWidth;
-  const f32 maximumXLow = screenWidth;
-  const f32 maximumXHigh = width;
-  f32 minimumX = _stage->minimumX;
-  f32 maximumX = _stage->maximumX;
+  const f32 minimumX = _stage->minimumX + speed;
+  const f32 maximumX = _stage->maximumX + speed;
 
-  minimumX = clamp(minimumX + speed, minimumXLow, minimumXHigh);
-  maximumX = clamp(maximumX + speed, maximumXLow, maximumXHigh);
-  _stage->minimumX = minimumX;
-  _stage->maximumX = maximumX;
+  _stage->minimumX = clamp(minimumX, 0, width - g_stageScreenWidth);
+  _stage->maximumX = clamp(maximumX, g_stageScreenWidth, width);
 }
 
 void drawStage(const Stage* _stage, const Camera* _camera) {

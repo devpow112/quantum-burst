@@ -51,6 +51,7 @@ static V2f32 g_playerBuffer;        // pixels
 static V2s16 g_playerSpriteOffset;  // pixels
 static f32 g_playerVelocity;        // pixels/frame
 static f16 g_playerBankingRate;     // fps
+static f16 g_playerFrameDeltaTime;  // seconds
 
 typedef struct {
   Sprite* sprite;
@@ -121,9 +122,7 @@ static void processAttack(PlayerData* _data) {
   f16 attackCooldown = _data->attackCooldown;
 
   if (attackCooldown > 0) {
-    const f16 deltaTime = F32_toFix16(getFrameDeltaTime());
-
-    attackCooldown = attackCooldown - deltaTime;
+    attackCooldown = attackCooldown - g_playerFrameDeltaTime;
   } else if ((inputState & BUTTON_A)) {
     attackCooldown = PLAYER_ATTACK_COOLDOWN_DURATION;
   }
@@ -135,9 +134,7 @@ static void processDamage(PlayerData* _data) {
   f16 damageCooldown = _data->damageCooldown;
 
   if (damageCooldown > 0) {
-    const f16 deltaTime = F32_toFix16(getFrameDeltaTime());
-
-    damageCooldown = damageCooldown - deltaTime;
+    damageCooldown = damageCooldown - g_playerFrameDeltaTime;
   }
 
   _data->damageCooldown = damageCooldown;
@@ -216,6 +213,7 @@ void initPlayer() {
   g_playerBuffer = buffer;
   g_playerVelocity = F32_div(FIX32(120), FIX32(fps));
   g_playerBankingRate = F16_div(FIX16(20), FIX16(fps));
+  g_playerFrameDeltaTime = F32_toFix16(getFrameDeltaTime());
 }
 
 Actor* createPlayer(u16 _palette, const V2f32 _position) {
