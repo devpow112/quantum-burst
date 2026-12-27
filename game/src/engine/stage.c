@@ -37,7 +37,7 @@ void initStage() {
 }
 
 void setUpStage(Stage* _stage, const StageDefinition* _definition,
-                CameraPositionCallback _cameraPositionCallback) {
+                CameraTargetCallback _cameraTargetCallback) {
   const MapDefinition* map = _definition->map;
   const u16 paletteIndex = _definition->paletteIndex;
   const u16 attributes =
@@ -50,7 +50,7 @@ void setUpStage(Stage* _stage, const StageDefinition* _definition,
   _stage->width = map->w * 128;
   _stage->height = map->h * 128;
 
-  setUpCamera(&_stage->camera, _cameraPositionCallback, FALSE);
+  setUpCamera(&_stage->camera, _cameraTargetCallback, FALSE);
 }
 
 void updateStage(Stage* _stage) {

@@ -42,7 +42,7 @@ static void setUp() {
   setUpAutoScroll(SCENE_1_SCROLL_SPEED, getSceneStage()->width);
 }
 
-static V2f32 cameraPositionCallback() {
+static V2f32 cameraTargetCallback() {
   const V2f32 position = {
     F32_avg(getAutoScrollMinimumX(), getAutoScrollMaximumX()),  // x
     getActorPositionY(getPlayer())                              // y
@@ -53,7 +53,7 @@ static V2f32 cameraPositionCallback() {
 
 // definition
 
-static const SceneActorDefinition k_scene1Actors[] = {
+static const SceneSpawn k_scene1Spawns[] = {
   {&createPlayer, {0, 192}},
   {&createMine, {200, 92}},
   {&createHomingMine, {400, 292}},
@@ -70,10 +70,10 @@ const SceneDefinition k_scene1 = {
     },
   .spritePalette = &k_primarySpritePalette,
   .spritePaletteIndex = PAL2,
-  .actors = k_scene1Actors,
-  .actorCount = sizeof(k_scene1Actors) / sizeof(k_scene1Actors[0]),
+  .spawns = k_scene1Spawns,
+  .spawnCount = sizeof(k_scene1Spawns) / sizeof(k_scene1Spawns[0]),
   .destroyEdges = SCENE_EDGE_LEFT,
-  .cameraPositionCallback = &cameraPositionCallback,
+  .cameraTargetCallback = &cameraTargetCallback,
   .setUpCallback = &setUp,
   .updateCallback = &updateAutoScroll,
 };

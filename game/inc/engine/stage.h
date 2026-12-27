@@ -48,7 +48,7 @@ typedef struct {
 void initStage();
 
 void setUpStage(Stage* _stage, const StageDefinition* _definition,
-                CameraPositionCallback _cameraPositionCallback);
+                CameraTargetCallback _cameraTargetCallback);
 
 void updateStage(Stage* _stage);
 
