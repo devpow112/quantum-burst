@@ -1,6 +1,10 @@
 * text=auto eol=lf
+*.bat text eol=crlf
 *.c linguist-language=C
 *.h linguist-language=C
 *.ase binary
 *.png binary
 *.xcf binary
+
+# must match the target file's line endings byte for byte
+*.patch -text

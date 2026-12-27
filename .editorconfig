@@ -8,8 +8,20 @@ insert_final_newline = true
 indent_style = space
 indent_size = 2
 
+[*.bat]
+end_of_line = crlf
+
 # handled by clang-format
 [*.{h,c}]
+charset = unset
+end_of_line = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+indent_style = unset
+indent_size = unset
+
+# must match the target file's line endings byte for byte
+[*.patch]
 charset = unset
 end_of_line = unset
 insert_final_newline = unset

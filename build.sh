@@ -70,8 +70,20 @@ if { [ "$IS_BUILD" = true ] && [ "$REBUILD" = true ]; } || [ "$BUILD_TYPE" = "cl
   fi
 fi
 
-# Build lib
 SGDK_ROOT="$EXTERNALS_ROOT/sgdk"
+
+# Apply SGDK patches (skipped if already applied)
+shopt -s nullglob
+
+for PATCH in "$EXTERNALS_ROOT/.patches/sgdk/"*.patch; do
+  if ! git -C "$SGDK_ROOT" apply --reverse --check "$PATCH" 2>/dev/null; then
+    echo "Applying $(basename "$PATCH")"
+
+    git -C "$SGDK_ROOT" apply --whitespace=nowarn "$PATCH"
+  fi
+done
+
+# Build lib
 PATH="$SGDK_ROOT/bin:$PATH"
 
 cd "$SGDK_ROOT"

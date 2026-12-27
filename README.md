@@ -8,31 +8,52 @@ A [bullet hell] style space shooter written for the [Sega Genesis].
 ## Development
 
 Development is set up for **Windows** only and has been tested only on **Windows
-10** and **Windows 11**. It is assumed that you have [Git] and Git Bash
-installed.
+10** and **Windows 11**.
 
 ### Prerequisites
 
+- [Git]
 - [Python]
 - [Java]
 
 ### Build
 
-A build script is provided that will process all the files under `game/res`,
+Build scripts are provided that will process all the files under `game/res`,
 `game/inc` and `game/src` to produce a `rom.bin` file in the `game/out`
 directory. After this is done the checksum will be calculated and
-`rom_final.bin` generated with the correct checksum.
+`rom_final.bin` generated with the correct checksum. Any patches under
+`externals/.patches` are applied to the matching external before building.
+
+All scripts accept the same inputs:
+
+- **Build Type** - Can be any of `Debug`, `Release`, `Clean` or `ASM`. If
+  omitted will default to `Release`.
+- **Revision** - Can be any integer value of `99` or less. If omitted will
+  default to `99`.
+- **Rebuild** - Will run a `Clean` before a `Debug` or `Release` build. This
+  has no effect on other build types.
+
+#### PowerShell
+
+```powershell
+.\build.ps1 [-BuildType <build-type>] [-Revision <revision>] [-Rebuild]
+```
+
+#### Command Prompt
+
+A wrapper around `build.ps1` that bypasses the PowerShell execution policy.
+
+```bat
+build.bat [-BuildType <build-type>] [-Revision <revision>] [-Rebuild]
+```
+
+#### Bash
+
+Requires Git Bash.
 
 ```bash
 ./build.sh [-b|--build-type <build-type>] [-r|--revision <revision>] [--rebuild]
 ```
-
-- `-b|--build-type` - Can be any of `Debug`, `Release`, `Clean` or `ASM`. If
-  omitted will default to `Release`.
-- `-r|--revision` - Can be any integer value of `99` or less. If omitted will
-  default to `99`.
-- `--rebuild` - Will run a `Clean` before a `Debug` or `Release` build. This
-  has no effect on other build types.
 
 ### Debugging
 

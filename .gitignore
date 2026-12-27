@@ -1,5 +1,6 @@
 .vscode/
 externals/*/*
+!externals/.patches/*
 game/out/
 game/res/*
 !game/res/*/
