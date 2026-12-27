@@ -122,7 +122,7 @@ void initHomingMine() {
   const u8 spriteHalfWidth = k_mineSprite.w / 2;
 
   g_homingMineSpriteOffset.x = spriteHalfWidth;
-  g_homingMineSpriteOffset.x = k_mineSprite.h / 2;
+  g_homingMineSpriteOffset.y = k_mineSprite.h / 2;
   g_homingMineExplosionRadius = spriteHalfWidth;
   g_homingMineHomingRadius = spriteHalfWidth * 10;
   g_homingMineSpeed = F32_div(FIX32(75), FIX32(getFrameRate()));
