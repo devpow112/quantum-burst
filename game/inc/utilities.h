@@ -27,9 +27,9 @@
 
 void initUtilities();
 
-void showText(char _text[], u8 _column);
+void showText(char _text[], u8 _row);
 
-void clearText(u8 _column);
+void clearText(u8 _row);
 
 u8 getFrameRate();
 
