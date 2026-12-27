@@ -43,6 +43,8 @@ static Actor* g_player = NULL;
 // global properties
 
 static bool g_paused;
+static f32 g_cameraMinimumY;  // pixels
+static f32 g_cameraMaximumY;  // pixels
 
 // private functions
 
@@ -58,12 +60,9 @@ static void joyHandlerGamePlay(u16 _joy, u16 _changed, u16 _state) {
 
 static V2f32 cameraPositionCallback() {
   const f32 playerPositionY = getActorPositionY(g_player);
-  const f32 halfScreenHeight = FIX32(VDP_getScreenHeight() / 2);
-  const f32 minimumY = halfScreenHeight;
-  const f32 maximumY = FIX32(g_stage.height) - halfScreenHeight;
   const V2f32 position = {
-    F32_avg(g_stage.minimumX, g_stage.maximumX),  // x
-    clamp(playerPositionY, minimumY, maximumY)    // y
+    F32_avg(g_stage.minimumX, g_stage.maximumX),                // x
+    clamp(playerPositionY, g_cameraMinimumY, g_cameraMaximumY)  // y
   };
 
   return position;
@@ -114,6 +113,12 @@ static void setUpGamePlay() {
   PAL_setPalette(PAL2, k_primarySpritePalette.data, DMA);
   setUpStage(&g_stage, PAL1);
   setUpActors(&g_stage, PAL2);
+
+  const f32 halfScreenHeight = FIX32(VDP_getScreenHeight() / 2);
+
+  g_cameraMinimumY = halfScreenHeight;
+  g_cameraMaximumY = FIX32(g_stage.height) - halfScreenHeight;
+
   setUpCamera(&g_camera, &cameraPositionCallback, TRUE);
 
   g_paused = FALSE;
