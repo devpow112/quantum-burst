@@ -35,18 +35,6 @@
 // private functions
 
 static void init(bool _hardReset) {
-  log("initializing subsystems...");
-
-  initUtilities();
-  initStage();
-  initCamera();
-  initPlayer();
-  initMine();
-  initHomingMine();
-  initManagedActors();
-
-  log("initializing subsystems...done");
-
   if (_hardReset) {
     log("hard reset: yes");
 
@@ -78,6 +66,18 @@ static void init(bool _hardReset) {
   SPR_init();
 
   log("initializing sprite engine...done");
+  log("initializing subsystems...");
+
+  // after VDP setup since some subsystems read the screen size
+  initUtilities();
+  initStage();
+  initCamera();
+  initPlayer();
+  initMine();
+  initHomingMine();
+  initManagedActors();
+
+  log("initializing subsystems...done");
 }
 
 // program entry
