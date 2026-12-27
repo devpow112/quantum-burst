@@ -83,10 +83,10 @@ static void draw(const Actor* _actor, const Camera* _camera) {
 
   const V2f32 position = getActorPosition(_actor);
   const V2s32 cameraPosition = getCameraPositionRounded(_camera);
-  const u32 offsetX = g_mineSpriteOffset.x + cameraPosition.x;
-  const u32 offsetY = g_mineSpriteOffset.y + cameraPosition.y;
-  const u16 positionX = F32_toRoundedInt(position.x) - offsetX;
-  const u16 positionY = F32_toRoundedInt(position.y) - offsetY;
+  const s32 offsetX = g_mineSpriteOffset.x + cameraPosition.x;
+  const s32 offsetY = g_mineSpriteOffset.y + cameraPosition.y;
+  const s16 positionX = F32_toRoundedInt(position.x) - offsetX;
+  const s16 positionY = F32_toRoundedInt(position.y) - offsetY;
 
   SPR_setPosition(sprite, positionX, positionY);
 }

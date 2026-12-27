@@ -158,10 +158,10 @@ static void update(Actor* _actor, const Stage* _stage) {
 static void draw(const Actor* _actor, const Camera* _camera) {
   const V2f32 position = getActorPosition(_actor);
   const V2s32 cameraPosition = getCameraPositionRounded(_camera);
-  const u32 offsetX = g_playerSpriteOffset.x + cameraPosition.x;
-  const u32 offsetY = g_playerSpriteOffset.y + cameraPosition.y;
-  const u16 positionX = F32_toRoundedInt(position.x) - offsetX;
-  const u16 positionY = F32_toRoundedInt(position.y) - offsetY;
+  const s32 offsetX = g_playerSpriteOffset.x + cameraPosition.x;
+  const s32 offsetY = g_playerSpriteOffset.y + cameraPosition.y;
+  const s16 positionX = F32_toRoundedInt(position.x) - offsetX;
+  const s16 positionY = F32_toRoundedInt(position.y) - offsetY;
   const PlayerData* data = (const PlayerData*)getActorData(_actor);
   const f16 bankDirection = data->bankDirection;
   const f16 bankMagnitude = abs(bankDirection);
