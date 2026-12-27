@@ -20,35 +20,57 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-#ifndef __QUANTUM_BURST_STAGE_H__
-#define __QUANTUM_BURST_STAGE_H__
-
 #include <genesis.h>
 
-#include "camera.h"
+#include "engine/camera.h"
 
-// entity
+// global properties
 
-typedef struct {
-  V2f32 startPosition;
-  Map* map;
-  u32 width;
-  u32 height;
-  f32 minimumX;
-  f32 maximumX;
-  f32 speed;
-} Stage;
+static V2f32 g_cameraOffset;
 
-// life-cycle
+// public functions
 
-void initStage();
+void initCamera() {
+  g_cameraOffset.x = FIX32(VDP_getScreenWidth() / 2);
+  g_cameraOffset.y = FIX32(VDP_getScreenHeight() / 2);
+}
 
-void setUpStage(Stage* _stage, u16 _palette);
+void setUpCamera(Camera* _camera, CameraPositionCallback _positionCallback,
+                 bool _evaluateCallback) {
+  _camera->positionCallback = _positionCallback;
+  _camera->position.x = 0;
+  _camera->position.y = 0;
 
-void updateStage(Stage* _stage);
+  if (_evaluateCallback) {
+    updateCamera(_camera);
+  }
+}
 
-void drawStage(const Stage* _stage, const Camera* _camera);
+void updateCamera(Camera* _camera) {
+  CameraPositionCallback positionCallback = _camera->positionCallback;
 
-void tearDownStage(Stage* _stage);
+  if (positionCallback == NULL) {
+    return;
+  }
 
-#endif  // __QUANTUM_BURST_STAGE_H__
+  const V2f32 newPosition = positionCallback();
+  const V2f32 position = {
+    newPosition.x - g_cameraOffset.x,  // x
+    newPosition.y - g_cameraOffset.y   // y
+  };
+
+  _camera->position = position;
+}
+
+void tearDownCamera(Camera* _camera) {
+  // nothing so far
+}
+
+V2s32 getCameraPositionRounded(const Camera* _camera) {
+  const V2s32 positionRounded = {
+    F32_toRoundedInt(_camera->position.x),  // x
+    F32_toRoundedInt(_camera->position.y)   // y
+  };
+
+  return positionRounded;
+}

@@ -22,11 +22,11 @@
 
 #include <genesis.h>
 
-#include "actor.h"
 #include "actors/enemies/mine.h"
 #include "actors/player.h"
-#include "assert.h"
-#include "managed_actor.h"
+#include "engine/actor.h"
+#include "engine/assert.h"
+#include "engine/scene.h"
 #include "sprites.h"
 
 // constants
@@ -41,14 +41,12 @@ static u8 g_mineExplosionRadius;  // pixels
 
 typedef struct {
   Sprite* sprite;
-  Actor* player;
 } MineData;
 
 // private functions
 
-static void update(Actor* _actor, const Stage* _stage) {
-  MineData* data = (MineData*)getActorData(_actor);
-  Actor* player = data->player;
+static void update(Actor* _actor) {
+  Actor* player = getPlayer();
 
   if (!isActorState(player, ACTOR_STATE_ACTIVE)) {
     return;
@@ -101,12 +99,10 @@ void initMine() {
   g_mineExplosionRadius = spriteHalfWidth;
 }
 
-void createMine(u16 _palette, V2f32 _position, Actor* _player) {
+void createMine(u16 _palette, V2f32 _position) {
   MineData* data = malloc(sizeof(MineData));
 
   assert(data != NULL, "Failed to allocate mine data");
-
-  data->player = _player;
 
   const s16 x = F32_toRoundedInt(_position.x) - g_mineSpriteOffset.x;
   const s16 y = F32_toRoundedInt(_position.y) - g_mineSpriteOffset.y;
@@ -115,5 +111,5 @@ void createMine(u16 _palette, V2f32 _position, Actor* _player) {
   data->sprite =
     SPR_addSpriteExSafe(&k_mineSprite, x, y, attributes, MINE_SPRITE_FLAGS);
 
-  createManagedActor(_position, data, &update, &draw, &stateChanged, &destroy);
+  createSceneActor(_position, data, &update, &draw, &stateChanged, &destroy);
 }

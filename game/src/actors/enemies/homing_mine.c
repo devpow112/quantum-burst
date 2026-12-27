@@ -22,11 +22,11 @@
 
 #include <genesis.h>
 
-#include "actor.h"
 #include "actors/enemies/homing_mine.h"
 #include "actors/player.h"
-#include "assert.h"
-#include "managed_actor.h"
+#include "engine/actor.h"
+#include "engine/assert.h"
+#include "engine/scene.h"
 #include "sprites.h"
 #include "utilities.h"
 
@@ -46,14 +46,12 @@ static f32 g_homingMineSpeed;           // pixels/frame
 
 typedef struct {
   Sprite* sprite;
-  Actor* player;
 } HomingMineData;
 
 // private functions
 
-static void update(Actor* _actor, const Stage* _stage) {
-  HomingMineData* data = (HomingMineData*)getActorData(_actor);
-  Actor* player = data->player;
+static void update(Actor* _actor) {
+  Actor* player = getPlayer();
 
   if (!isActorState(player, ACTOR_STATE_ACTIVE)) {
     return;
@@ -117,12 +115,10 @@ void initHomingMine() {
   g_homingMineSpeed = F32_div(FIX32(75), FIX32(getFrameRate()));
 }
 
-void createHomingMine(u16 _palette, V2f32 _position, Actor* _player) {
+void createHomingMine(u16 _palette, V2f32 _position) {
   HomingMineData* data = malloc(sizeof(HomingMineData));
 
   assert(data != NULL, "Failed to allocate mine homing data");
-
-  data->player = _player;
 
   const s16 x = F32_toRoundedInt(_position.x) - g_homingMineSpriteOffset.x;
   const s16 y = F32_toRoundedInt(_position.y) - g_homingMineSpriteOffset.y;
@@ -131,5 +127,5 @@ void createHomingMine(u16 _palette, V2f32 _position, Actor* _player) {
   data->sprite = SPR_addSpriteExSafe(&k_mineSprite, x, y, attributes,
                                      HOMING_MINE_SPRITE_FLAGS);
 
-  createManagedActor(_position, data, &update, &draw, &stateChanged, &destroy);
+  createSceneActor(_position, data, &update, &draw, &stateChanged, &destroy);
 }

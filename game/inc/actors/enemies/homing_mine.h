@@ -25,12 +25,12 @@
 
 #include <genesis.h>
 
-#include "actor.h"
+#include "engine/actor.h"
 
 // life-cycle
 
 void initHomingMine();
 
-void createHomingMine(u16 _palette, V2f32 _position, Actor* _player);
+void createHomingMine(u16 _palette, V2f32 _position);
 
 #endif  // __QUANTUM_BURST_ACTORS_ENEMIES_HOMING_MINE_H__
