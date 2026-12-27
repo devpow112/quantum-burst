@@ -36,6 +36,7 @@ void initManagedActors();
 void createManagedActor(V2f32 _position, void* _data,
                         ActorUpdateCallback _updateCallback,
                         ActorDrawCallback _drawCallback,
+                        ActorStateCallback _stateCallback,
                         ActorDestroyCallback _destroyCallback);
 
 void updateManagedActors(const Stage* _stage);

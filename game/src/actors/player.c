@@ -143,10 +143,6 @@ static void processDamage(PlayerData* _data) {
 static void update(Actor* _actor, const Stage* _stage) {
   PlayerData* data = (PlayerData*)getActorData(_actor);
 
-  if (isPlayerDead(_actor)) {
-    return;
-  }
-
   processMovement(_actor, data, _stage);
   processAttack(data);
   processDamage(data);
@@ -234,7 +230,7 @@ Actor* createPlayer(u16 _palette, const V2f32 _position) {
   data->sprite =
     SPR_addSpriteExSafe(&k_shipSprite, x, y, attributes, PLAYER_SPRITE_FLAGS);
 
-  return createActor(_position, data, &update, &draw, &destroy);
+  return createActor(_position, data, &update, &draw, NULL, &destroy);
 }
 
 void doPlayerHit(Actor* _actor) {
@@ -251,16 +247,14 @@ void doPlayerHit(Actor* _actor) {
 
   data->health = health;
   data->damageCooldown = damageCooldown;
+
+  if (health == 0) {
+    setActorState(_actor, ACTOR_STATE_INACTIVE);
+  }
 }
 
 u8 getPlayerRadius(const Actor* _actor) {
   const PlayerData* data = (const PlayerData*)getActorData(_actor);
 
   return data->radius;
-}
-
-bool isPlayerDead(const Actor* _actor) {
-  const PlayerData* data = (const PlayerData*)getActorData(_actor);
-
-  return data->health == 0;
 }

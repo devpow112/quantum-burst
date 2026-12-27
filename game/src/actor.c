@@ -30,12 +30,13 @@
 Actor* createActor(V2f32 _position, void* _data,
                    ActorUpdateCallback _updateCallback,
                    ActorDrawCallback _drawCallback,
+                   ActorStateCallback _stateCallback,
                    ActorDestroyCallback _destroyCallback) {
   Actor* actor = malloc(sizeof(Actor));
 
   assert(actor != NULL, "Failed to allocate actor");
   setUpActor(actor, _position, _data, _updateCallback, _drawCallback,
-             _destroyCallback);
+             _stateCallback, _destroyCallback);
 
   return actor;
 }
@@ -43,12 +44,14 @@ Actor* createActor(V2f32 _position, void* _data,
 void setUpActor(Actor* _actor, V2f32 _position, void* _data,
                 ActorUpdateCallback _updateCallback,
                 ActorDrawCallback _drawCallback,
+                ActorStateCallback _stateCallback,
                 ActorDestroyCallback _destroyCallback) {
   _actor->position = _position;
   _actor->state = ACTOR_STATE_ACTIVE;
   _actor->data = _data;
   _actor->updateCallback = _updateCallback;
   _actor->drawCallback = _drawCallback;
+  _actor->stateCallback = _stateCallback;
   _actor->destroyCallback = _destroyCallback;
 }
 
@@ -109,7 +112,15 @@ bool isActorState(const Actor* _actor, ActorState _state) {
 }
 
 void setActorState(Actor* _actor, ActorState _state) {
+  if (_actor->state == _state) {
+    return;
+  }
+
   _actor->state = _state;
+
+  if (_actor->stateCallback != NULL) {
+    _actor->stateCallback(_actor);
+  }
 }
 
 void* getActorData(const Actor* _actor) {

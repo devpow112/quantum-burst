@@ -26,6 +26,10 @@
 #include "assert.h"
 #include "managed_actor.h"
 
+// constants
+
+#define MANAGED_ACTOR_CULL_MARGIN (FIX32(32))  // pixels
+
 // entity
 
 struct _ManagedActor;
@@ -42,6 +46,24 @@ struct _ManagedActor {
 static ManagedActor* g_firstManagedActor = NULL;
 static ManagedActor* g_lastManagedActor = NULL;
 
+// private functions
+
+static void cullManagedActor(Actor* _actor, const Stage* _stage) {
+  if (isActorState(_actor, ACTOR_STATE_DESTROYED)) {
+    return;
+  }
+
+  const f32 positionX = getActorPositionX(_actor);
+
+  if (positionX < _stage->minimumX - MANAGED_ACTOR_CULL_MARGIN) {
+    setActorState(_actor, ACTOR_STATE_DESTROYED);
+  } else if (positionX > _stage->maximumX + MANAGED_ACTOR_CULL_MARGIN) {
+    setActorState(_actor, ACTOR_STATE_INACTIVE);
+  } else if (isActorState(_actor, ACTOR_STATE_INACTIVE)) {
+    setActorState(_actor, ACTOR_STATE_ACTIVE);
+  }
+}
+
 // public functions
 
 void initManagedActors() {
@@ -52,6 +74,7 @@ void initManagedActors() {
 void createManagedActor(V2f32 _position, void* _data,
                         ActorUpdateCallback _updateCallback,
                         ActorDrawCallback _drawCallback,
+                        ActorStateCallback _stateCallback,
                         ActorDestroyCallback _destroyCallback) {
   ManagedActor* managedActor = malloc(sizeof(ManagedActor));
 
@@ -60,7 +83,7 @@ void createManagedActor(V2f32 _position, void* _data,
   Actor* actor = &managedActor->actor;
 
   setUpActor(actor, _position, _data, _updateCallback, _drawCallback,
-             _destroyCallback);
+             _stateCallback, _destroyCallback);
 
   managedActor->next = NULL;
 
@@ -86,6 +109,7 @@ void updateManagedActors(const Stage* _stage) {
     Actor* actor = &managedActor->actor;
     ManagedActor* managedActorNext = managedActor->next;
 
+    cullManagedActor(actor, _stage);
     updateActor(actor, _stage);
 
     // removed right away so destroyed actors are never drawn
