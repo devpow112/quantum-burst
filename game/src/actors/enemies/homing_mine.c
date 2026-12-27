@@ -47,19 +47,12 @@ static f32 g_homingMineSpeed;           // pixels/frame
 typedef struct {
   Sprite* sprite;
   Actor* player;
-  bool exploded;
 } HomingMineData;
 
 // private functions
 
 static void update(Actor* _actor, const Stage* _stage) {
   HomingMineData* data = (HomingMineData*)getActorData(_actor);
-  bool exploded = data->exploded;
-
-  if (exploded) {
-    return;
-  }
-
   Actor* player = data->player;
   const u8 radius = getPlayerRadius(player);
   const f32 homingRadius = FIX32(g_homingMineHomingRadius + radius);
@@ -67,9 +60,7 @@ static void update(Actor* _actor, const Stage* _stage) {
   const f32 magnitude = getDistanceBetweenActors(_actor, player);
 
   if (magnitude <= explodeRadius) {
-    exploded = TRUE;
-
-    setManagedActorCleanUp(_actor);
+    setActorState(_actor, ACTOR_STATE_DESTROYED);
     doPlayerHit(player);
   } else if (magnitude <= homingRadius) {
     const V2f32 direction = getDirectionTowardsActor(_actor, player);
@@ -80,21 +71,11 @@ static void update(Actor* _actor, const Stage* _stage) {
 
     setActorPosition(_actor, position);
   }
-
-  data->exploded = exploded;
 }
 
 static void draw(const Actor* _actor, const Camera* _camera) {
   const HomingMineData* data = (const HomingMineData*)getActorData(_actor);
-  const bool exploded = data->exploded;
   Sprite* sprite = data->sprite;
-
-  if (exploded) {
-    SPR_setVisibility(sprite, HIDDEN);
-
-    return;
-  }
-
   const V2f32 position = getActorPosition(_actor);
   const V2s32 cameraPosition = getCameraPositionRounded(_camera);
   const s32 offsetX = g_homingMineSpriteOffset.x + cameraPosition.x;
@@ -130,7 +111,6 @@ void createHomingMine(u16 _palette, V2f32 _position, Actor* _player) {
   assert(data != NULL, "Failed to allocate mine homing data");
 
   data->player = _player;
-  data->exploded = FALSE;
 
   const s16 x = F32_toRoundedInt(_position.x) - g_homingMineSpriteOffset.x;
   const s16 y = F32_toRoundedInt(_position.y) - g_homingMineSpriteOffset.y;

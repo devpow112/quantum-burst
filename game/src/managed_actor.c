@@ -35,7 +35,6 @@ struct _ManagedActor {
   Actor actor;
   ManagedActor* previous;
   ManagedActor* next;
-  bool cleanUp;
 };
 
 // global properties
@@ -64,7 +63,6 @@ void createManagedActor(V2f32 _position, void* _data,
              _destroyCallback);
 
   managedActor->next = NULL;
-  managedActor->cleanUp = FALSE;
 
   if (g_firstManagedActor == NULL) {
     managedActor->previous = NULL;
@@ -85,11 +83,16 @@ void updateManagedActors(const Stage* _stage) {
   ManagedActor* managedActor = g_firstManagedActor;
 
   while (managedActor != NULL) {
-    if (managedActor->cleanUp) {
-      tearDownActor(&managedActor->actor);
+    Actor* actor = &managedActor->actor;
+    ManagedActor* managedActorNext = managedActor->next;
 
-      ManagedActor* managedActorNext = managedActor->next;
+    updateActor(actor, _stage);
+
+    // removed right away so destroyed actors are never drawn
+    if (isActorState(actor, ACTOR_STATE_DESTROYED)) {
       ManagedActor* managedActorPrevious = managedActor->previous;
+
+      tearDownActor(actor);
 
       if (managedActorPrevious) {
         managedActorPrevious->next = managedActorNext;
@@ -98,21 +101,15 @@ void updateManagedActors(const Stage* _stage) {
       }
 
       if (managedActorNext) {
-        managedActorNext->previous = managedActor->previous;
+        managedActorNext->previous = managedActorPrevious;
       } else {
         g_lastManagedActor = managedActorPrevious;
       }
 
       free(managedActor);
-
-      managedActor = managedActorNext;
-
-      continue;
     }
 
-    updateActor(&managedActor->actor, _stage);
-
-    managedActor = managedActor->next;
+    managedActor = managedActorNext;
   }
 }
 
@@ -145,10 +142,4 @@ void destroyManagedActors() {
 
   g_firstManagedActor = NULL;
   g_lastManagedActor = NULL;
-}
-
-void setManagedActorCleanUp(Actor* _actor) {
-  ManagedActor* managedActor = (ManagedActor*)_actor;
-
-  managedActor->cleanUp = TRUE;
 }

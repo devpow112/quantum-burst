@@ -42,45 +42,26 @@ static u8 g_mineExplosionRadius;  // pixels
 typedef struct {
   Sprite* sprite;
   Actor* player;
-  bool exploded;
 } MineData;
 
 // private functions
 
 static void update(Actor* _actor, const Stage* _stage) {
   MineData* data = (MineData*)getActorData(_actor);
-  bool exploded = data->exploded;
-
-  if (exploded) {
-    return;
-  }
-
   Actor* player = data->player;
   const u8 radius = getPlayerRadius(player);
   const f32 explodeRadius = FIX32(g_mineExplosionRadius + radius);
   const f32 magnitude = getDistanceBetweenActors(_actor, player);
 
   if (magnitude <= explodeRadius) {
-    exploded = TRUE;
-
-    setManagedActorCleanUp(_actor);
+    setActorState(_actor, ACTOR_STATE_DESTROYED);
     doPlayerHit(player);
   }
-
-  data->exploded = exploded;
 }
 
 static void draw(const Actor* _actor, const Camera* _camera) {
   const MineData* data = (const MineData*)getActorData(_actor);
-  const bool exploded = data->exploded;
   Sprite* sprite = data->sprite;
-
-  if (exploded) {
-    SPR_setVisibility(sprite, HIDDEN);
-
-    return;
-  }
-
   const V2f32 position = getActorPosition(_actor);
   const V2s32 cameraPosition = getCameraPositionRounded(_camera);
   const s32 offsetX = g_mineSpriteOffset.x + cameraPosition.x;
@@ -114,7 +95,6 @@ void createMine(u16 _palette, V2f32 _position, Actor* _player) {
   assert(data != NULL, "Failed to allocate mine data");
 
   data->player = _player;
-  data->exploded = FALSE;
 
   const s16 x = F32_toRoundedInt(_position.x) - g_mineSpriteOffset.x;
   const s16 y = F32_toRoundedInt(_position.y) - g_mineSpriteOffset.y;
