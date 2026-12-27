@@ -59,7 +59,8 @@ static f32 g_sceneScreenWidth;  // pixels
 static void cullSceneActor(SceneActor* _sceneActor) {
   Actor* actor = &_sceneActor->actor;
 
-  if (isActorState(actor, ACTOR_STATE_DESTROYED)) {
+  if (actor->definition->cullMode == ACTOR_CULL_NONE ||
+      isActorState(actor, ACTOR_STATE_DESTROYED)) {
     return;
   }
 
@@ -114,6 +115,32 @@ static void updateSceneActors() {
     }
 
     sceneActor = sceneActorNext;
+  }
+}
+
+static void collideSceneActors() {
+  SceneActor* sceneActor = g_firstSceneActor;
+
+  while (sceneActor != NULL) {
+    Actor* actor = &sceneActor->actor;
+    const ActorCategory collisionMask = actor->definition->collisionMask;
+    SceneActor* other =
+      collisionMask != ACTOR_CATEGORY_NONE ? g_firstSceneActor : NULL;
+
+    while (other != NULL && isActorState(actor, ACTOR_STATE_ACTIVE)) {
+      Actor* otherActor = &other->actor;
+
+      if (otherActor != actor &&
+          (otherActor->definition->category & collisionMask) &&
+          isActorState(otherActor, ACTOR_STATE_ACTIVE) &&
+          areActorsColliding(actor, otherActor)) {
+        collideActors(actor, otherActor);
+      }
+
+      other = other->next;
+    }
+
+    sceneActor = sceneActor->next;
   }
 }
 
@@ -189,6 +216,7 @@ void updateScene() {
   }
 
   updateSceneActors();
+  collideSceneActors();
   updateStage(&g_sceneStage);
 }
 
@@ -204,19 +232,15 @@ void unloadScene() {
   g_sceneDefinition = NULL;
 }
 
-Actor* createSceneActor(V2f32 _position, void* _data,
-                        ActorUpdateCallback _updateCallback,
-                        ActorDrawCallback _drawCallback,
-                        ActorStateCallback _stateCallback,
-                        ActorDestroyCallback _destroyCallback) {
+Actor* createSceneActor(const ActorDefinition* _definition, V2f32 _position,
+                        u8 _radius, void* _data) {
   SceneActor* sceneActor = malloc(sizeof(SceneActor));
 
   assert(sceneActor != NULL, "Failed to allocate scene actor");
 
   Actor* actor = &sceneActor->actor;
 
-  setUpActor(actor, _position, _data, _updateCallback, _drawCallback,
-             _stateCallback, _destroyCallback);
+  setUpActor(actor, _definition, _position, _radius, _data);
 
   sceneActor->next = NULL;
   sceneActor->culled = FALSE;
