@@ -80,8 +80,8 @@ static void destroy(Actor* _actor) {
 
 static const ActorDefinition k_mineDefinition = {
   .drawCallback = &draw,
-  .stateCallback = &stateChanged,
-  .collideCallback = &collide,
+  .stateChangeCallback = &stateChanged,
+  .collisionCallback = &collide,
   .destroyCallback = &destroy,
   .cullMode = ACTOR_CULL_DEACTIVATE,
   .category = ACTOR_CATEGORY_ENEMY,
@@ -97,14 +97,14 @@ void initMine() {
   g_mineRadius = spriteHalfWidth;
 }
 
-void createMine(u16 _palette, V2f32 _position) {
+void createMine(u16 _paletteIndex, V2f32 _position) {
   MineData* data = malloc(sizeof(MineData));
 
   assert(data != NULL, "Failed to allocate mine data");
 
   const s16 x = F32_toRoundedInt(_position.x) - g_mineSpriteOffset.x;
   const s16 y = F32_toRoundedInt(_position.y) - g_mineSpriteOffset.y;
-  const u16 attributes = TILE_ATTR(_palette, FALSE, FALSE, FALSE);
+  const u16 attributes = TILE_ATTR(_paletteIndex, FALSE, FALSE, FALSE);
 
   data->sprite =
     SPR_addSpriteExSafe(&k_mineSprite, x, y, attributes, MINE_SPRITE_FLAGS);

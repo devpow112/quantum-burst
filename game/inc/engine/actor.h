@@ -52,16 +52,16 @@ typedef struct _Actor Actor;
 
 typedef void (*ActorUpdateCallback)(Actor* _actor);
 typedef void (*ActorDrawCallback)(const Actor* _actor, const Camera* _camera);
-typedef void (*ActorStateCallback)(Actor* _actor);
-typedef void (*ActorCollideCallback)(Actor* _actor, Actor* _other);
+typedef void (*ActorStateChangeCallback)(Actor* _actor);
+typedef void (*ActorCollisionCallback)(Actor* _actor, Actor* _other);
 typedef void (*ActorDestroyCallback)(Actor* _actor);
 
 // shared by every actor of a type so it can live in ROM
 typedef struct {
   ActorUpdateCallback updateCallback;
   ActorDrawCallback drawCallback;
-  ActorStateCallback stateCallback;
-  ActorCollideCallback collideCallback;
+  ActorStateChangeCallback stateChangeCallback;
+  ActorCollisionCallback collisionCallback;
   ActorDestroyCallback destroyCallback;
   ActorCullMode cullMode;
   ActorCategory category;

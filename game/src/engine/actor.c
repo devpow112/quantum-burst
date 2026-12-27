@@ -97,7 +97,8 @@ void setActorState(Actor* _actor, ActorState _state) {
 
   _actor->state = _state;
 
-  const ActorStateCallback callback = _actor->definition->stateCallback;
+  const ActorStateChangeCallback callback =
+    _actor->definition->stateChangeCallback;
 
   if (callback != NULL) {
     callback(_actor);
@@ -158,8 +159,10 @@ bool areActorsColliding(const Actor* _actor1, const Actor* _actor2) {
 }
 
 void collideActors(Actor* _actor1, Actor* _actor2) {
-  const ActorCollideCallback callback1 = _actor1->definition->collideCallback;
-  const ActorCollideCallback callback2 = _actor2->definition->collideCallback;
+  const ActorCollisionCallback callback1 =
+    _actor1->definition->collisionCallback;
+  const ActorCollisionCallback callback2 =
+    _actor2->definition->collisionCallback;
 
   if (callback1 != NULL) {
     callback1(_actor1, _actor2);

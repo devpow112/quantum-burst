@@ -31,6 +31,6 @@
 
 void initHomingMine();
 
-void createHomingMine(u16 _palette, V2f32 _position);
+void createHomingMine(u16 _paletteIndex, V2f32 _position);
 
 #endif  // __QUANTUM_BURST_ACTORS_ENEMIES_HOMING_MINE_H__

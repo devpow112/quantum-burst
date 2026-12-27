@@ -31,6 +31,6 @@
 
 void initMine();
 
-void createMine(u16 _palette, V2f32 _position);
+void createMine(u16 _paletteIndex, V2f32 _position);
 
 #endif  // __QUANTUM_BURST_ACTORS_ENEMIES_MINE_H__

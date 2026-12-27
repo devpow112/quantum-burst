@@ -42,7 +42,7 @@
 typedef u8 SceneEdges;
 
 typedef void (*SceneCallback)();
-typedef void (*SceneSpawnCallback)(u16 _palette, V2f32 _position);
+typedef void (*SceneSpawnCallback)(u16 _paletteIndex, V2f32 _position);
 
 typedef struct {
   SceneSpawnCallback create;
