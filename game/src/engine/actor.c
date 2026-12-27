@@ -26,40 +26,36 @@
 
 // public functions
 
-void setUpActor(Actor* _actor, V2f32 _position, void* _data,
-                ActorUpdateCallback _updateCallback,
-                ActorDrawCallback _drawCallback,
-                ActorStateCallback _stateCallback,
-                ActorDestroyCallback _destroyCallback) {
+void setUpActor(Actor* _actor, const ActorDefinition* _definition,
+                V2f32 _position, u8 _radius, void* _data) {
   _actor->position = _position;
-  _actor->state = ACTOR_STATE_ACTIVE;
+  _actor->definition = _definition;
   _actor->data = _data;
-  _actor->updateCallback = _updateCallback;
-  _actor->drawCallback = _drawCallback;
-  _actor->stateCallback = _stateCallback;
-  _actor->destroyCallback = _destroyCallback;
+  _actor->state = ACTOR_STATE_ACTIVE;
+  _actor->radius = _radius;
 }
 
 void updateActor(Actor* _actor) {
-  if (_actor->updateCallback == NULL || _actor->state != ACTOR_STATE_ACTIVE) {
-    return;
-  }
+  const ActorUpdateCallback callback = _actor->definition->updateCallback;
 
-  _actor->updateCallback(_actor);
+  if (callback != NULL && _actor->state == ACTOR_STATE_ACTIVE) {
+    callback(_actor);
+  }
 }
 
 void drawActor(const Actor* _actor, const Camera* _camera) {
-  if (_actor == NULL || _actor->drawCallback == NULL || _camera == NULL ||
-      _actor->state != ACTOR_STATE_ACTIVE) {
-    return;
-  }
+  const ActorDrawCallback callback = _actor->definition->drawCallback;
 
-  _actor->drawCallback(_actor, _camera);
+  if (callback != NULL && _actor->state == ACTOR_STATE_ACTIVE) {
+    callback(_actor, _camera);
+  }
 }
 
 void tearDownActor(Actor* _actor) {
-  if (_actor->destroyCallback != NULL) {
-    _actor->destroyCallback(_actor);
+  const ActorDestroyCallback callback = _actor->definition->destroyCallback;
+
+  if (callback != NULL) {
+    callback(_actor);
   }
 
   _actor->state = ACTOR_STATE_DESTROYED;
@@ -86,6 +82,10 @@ void setActorPosition(Actor* _actor, V2f32 _position) {
   _actor->position = _position;
 }
 
+u8 getActorRadius(const Actor* _actor) {
+  return _actor->radius;
+}
+
 bool isActorState(const Actor* _actor, ActorState _state) {
   return _actor->state == _state;
 }
@@ -97,8 +97,10 @@ void setActorState(Actor* _actor, ActorState _state) {
 
   _actor->state = _state;
 
-  if (_actor->stateCallback != NULL) {
-    _actor->stateCallback(_actor);
+  const ActorStateCallback callback = _actor->definition->stateCallback;
+
+  if (callback != NULL) {
+    callback(_actor);
   }
 }
 
@@ -135,4 +137,35 @@ f32 getDistanceBetweenActors(const Actor* _actor1, const Actor* _actor2) {
   const s32 deltaY = (s32)(position1.y - position2.y);
 
   return (f32)getApproximatedDistance(deltaX, deltaY);
+}
+
+bool areActorsColliding(const Actor* _actor1, const Actor* _actor2) {
+  const s32 radius = _actor1->radius + _actor2->radius;
+  const s32 deltaX = F32_toInt(_actor1->position.x - _actor2->position.x);
+
+  // cheap box rejection before the distance approximation
+  if (abs(deltaX) > radius) {
+    return FALSE;
+  }
+
+  const s32 deltaY = F32_toInt(_actor1->position.y - _actor2->position.y);
+
+  if (abs(deltaY) > radius) {
+    return FALSE;
+  }
+
+  return getApproximatedDistance(deltaX, deltaY) <= (u32)radius;
+}
+
+void collideActors(Actor* _actor1, Actor* _actor2) {
+  const ActorCollideCallback callback1 = _actor1->definition->collideCallback;
+  const ActorCollideCallback callback2 = _actor2->definition->collideCallback;
+
+  if (callback1 != NULL) {
+    callback1(_actor1, _actor2);
+  }
+
+  if (callback2 != NULL) {
+    callback2(_actor2, _actor1);
+  }
 }

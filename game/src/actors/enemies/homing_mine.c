@@ -22,6 +22,7 @@
 
 #include <genesis.h>
 
+#include "actors/categories.h"
 #include "actors/enemies/homing_mine.h"
 #include "actors/player.h"
 #include "engine/actor.h"
@@ -40,7 +41,7 @@
 // global properties
 
 static V2s16 g_homingMineSpriteOffset;  // pixels
-static u8 g_homingMineExplosionRadius;  // pixels
+static u8 g_homingMineRadius;           // pixels
 static u8 g_homingMineHomingRadius;     // pixels
 static f32 g_homingMineSpeed;           // pixels/frame
 
@@ -57,23 +58,20 @@ static void update(Actor* _actor) {
     return;
   }
 
-  const u8 radius = getPlayerRadius(player);
+  const u8 radius = getActorRadius(player);
   const f32 homingRadius = FIX32(g_homingMineHomingRadius + radius);
-  const f32 explodeRadius = FIX32(g_homingMineExplosionRadius + radius);
-  const f32 magnitude = getDistanceBetweenActors(_actor, player);
 
-  if (magnitude <= explodeRadius) {
-    setActorState(_actor, ACTOR_STATE_DESTROYED);
-    doPlayerHit(player);
-  } else if (magnitude <= homingRadius) {
-    const V2f32 direction = getDirectionTowardsActor(_actor, player);
-    V2f32 position = getActorPosition(_actor);
-
-    position.x = position.x + F32_mul(direction.x, g_homingMineSpeed);
-    position.y = position.y + F32_mul(direction.y, g_homingMineSpeed);
-
-    setActorPosition(_actor, position);
+  if (getDistanceBetweenActors(_actor, player) > homingRadius) {
+    return;
   }
+
+  const V2f32 direction = getDirectionTowardsActor(_actor, player);
+  V2f32 position = getActorPosition(_actor);
+
+  position.x = position.x + F32_mul(direction.x, g_homingMineSpeed);
+  position.y = position.y + F32_mul(direction.y, g_homingMineSpeed);
+
+  setActorPosition(_actor, position);
 }
 
 static void draw(const Actor* _actor, const Camera* _camera) {
@@ -96,12 +94,28 @@ static void stateChanged(Actor* _actor) {
   SPR_setVisibility(data->sprite, active ? AUTO_SLOW : HIDDEN);
 }
 
+static void collide(Actor* _actor, Actor* _other) {
+  setActorState(_actor, ACTOR_STATE_DESTROYED);
+}
+
 static void destroy(Actor* _actor) {
   HomingMineData* data = (HomingMineData*)getActorData(_actor);
 
   SPR_releaseSprite(data->sprite);
   free(data);
 }
+
+// constants
+
+static const ActorDefinition k_homingMineDefinition = {
+  .updateCallback = &update,
+  .drawCallback = &draw,
+  .stateCallback = &stateChanged,
+  .collideCallback = &collide,
+  .destroyCallback = &destroy,
+  .cullMode = ACTOR_CULL_SCROLL,
+  .category = ACTOR_CATEGORY_ENEMY,
+};
 
 // public functions
 
@@ -110,7 +124,7 @@ void initHomingMine() {
 
   g_homingMineSpriteOffset.x = spriteHalfWidth;
   g_homingMineSpriteOffset.y = k_mineSprite.h / 2;
-  g_homingMineExplosionRadius = spriteHalfWidth;
+  g_homingMineRadius = spriteHalfWidth;
   g_homingMineHomingRadius = spriteHalfWidth * 10;
   g_homingMineSpeed = F32_div(FIX32(75), FIX32(getFrameRate()));
 }
@@ -127,5 +141,6 @@ void createHomingMine(u16 _palette, V2f32 _position) {
   data->sprite = SPR_addSpriteExSafe(&k_mineSprite, x, y, attributes,
                                      HOMING_MINE_SPRITE_FLAGS);
 
-  createSceneActor(_position, data, &update, &draw, &stateChanged, &destroy);
+  createSceneActor(&k_homingMineDefinition, _position, g_homingMineRadius,
+                   data);
 }

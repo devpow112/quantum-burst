@@ -27,7 +27,13 @@
 
 #include "engine/camera.h"
 
+// constants
+
+#define ACTOR_CATEGORY_NONE 0
+
 // entity
+
+typedef u16 ActorCategory;  // bit flags defined by the game
 
 typedef enum {
   ACTOR_STATE_ACTIVE,
@@ -35,31 +41,41 @@ typedef enum {
   ACTOR_STATE_DESTROYED
 } ActorState;
 
+typedef enum { ACTOR_CULL_NONE, ACTOR_CULL_SCROLL } ActorCullMode;
+
 struct _Actor;
 typedef struct _Actor Actor;
 
 typedef void (*ActorUpdateCallback)(Actor* _actor);
 typedef void (*ActorDrawCallback)(const Actor* _actor, const Camera* _camera);
 typedef void (*ActorStateCallback)(Actor* _actor);
+typedef void (*ActorCollideCallback)(Actor* _actor, Actor* _other);
 typedef void (*ActorDestroyCallback)(Actor* _actor);
 
-struct _Actor {
-  V2f32 position;
-  ActorState state;
-  void* data;
+// shared by every actor of a type so it can live in ROM
+typedef struct {
   ActorUpdateCallback updateCallback;
   ActorDrawCallback drawCallback;
   ActorStateCallback stateCallback;
+  ActorCollideCallback collideCallback;
   ActorDestroyCallback destroyCallback;
+  ActorCullMode cullMode;
+  ActorCategory category;
+  ActorCategory collisionMask;  // set on one side of a pair, both are notified
+} ActorDefinition;
+
+struct _Actor {
+  V2f32 position;
+  const ActorDefinition* definition;
+  void* data;
+  ActorState state;
+  u8 radius;  // pixels
 };
 
 // life-cycle
 
-void setUpActor(Actor* _actor, V2f32 _position, void* _data,
-                ActorUpdateCallback _updateCallback,
-                ActorDrawCallback _drawCallback,
-                ActorStateCallback _stateCallback,
-                ActorDestroyCallback _destroyCallback);
+void setUpActor(Actor* _actor, const ActorDefinition* _definition,
+                V2f32 _position, u8 _radius, void* _data);
 
 void updateActor(Actor* _actor);
 
@@ -77,6 +93,8 @@ f32 getActorPositionY(const Actor* _actor);
 
 void setActorPosition(Actor* _actor, V2f32 _position);
 
+u8 getActorRadius(const Actor* _actor);
+
 bool isActorState(const Actor* _actor, ActorState _state);
 
 void setActorState(Actor* _actor, ActorState _state);
@@ -88,5 +106,9 @@ void* getActorData(const Actor* _actor);
 V2f32 getDirectionTowardsActor(const Actor* _actor, const Actor* _target);
 
 f32 getDistanceBetweenActors(const Actor* _actor1, const Actor* _actor2);
+
+bool areActorsColliding(const Actor* _actor1, const Actor* _actor2);
+
+void collideActors(Actor* _actor1, Actor* _actor2);
 
 #endif  // __QUANTUM_BURST_ENGINE_ACTOR_H__

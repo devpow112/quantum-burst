@@ -22,6 +22,7 @@
 
 #include <genesis.h>
 
+#include "actors/categories.h"
 #include "actors/player.h"
 #include "auto_scroll.h"
 #include "engine/actor.h"
@@ -63,7 +64,6 @@ typedef struct {
   f16 bankDirection;
   f16 attackCooldown;
   f16 damageCooldown;
-  u8 radius;
   u8 health;
 } PlayerData;
 
@@ -198,6 +198,33 @@ static void destroy(Actor* _actor) {
   g_player = NULL;
 }
 
+static void collide(Actor* _actor, Actor* _other) {
+  PlayerData* data = (PlayerData*)getActorData(_actor);
+
+  if (data->damageCooldown > PLAYER_DAMAGE_COOLDOWN_DEFAULT) {
+    return;
+  }
+
+  data->damageCooldown = PLAYER_DAMAGE_COOLDOWN_DURATION;
+  data->health--;
+
+  if (data->health == 0) {
+    setActorState(_actor, ACTOR_STATE_INACTIVE);
+  }
+}
+
+// constants
+
+static const ActorDefinition k_playerDefinition = {
+  .updateCallback = &update,
+  .drawCallback = &draw,
+  .collideCallback = &collide,
+  .destroyCallback = &destroy,
+  .cullMode = ACTOR_CULL_NONE,
+  .category = ACTOR_CATEGORY_PLAYER,
+  .collisionMask = ACTOR_CATEGORY_ENEMY,
+};
+
 // public functions
 
 void initPlayer() {
@@ -228,7 +255,6 @@ void createPlayer(u16 _palette, V2f32 _position) {
   data->attackCooldown = PLAYER_ATTACK_COOLDOWN_DEFAULT;
   data->damageCooldown = PLAYER_DAMAGE_COOLDOWN_DEFAULT;
   data->health = PLAYER_HEALTH_DEFAULT;
-  data->radius = k_shipSprite.w / 2;
 
   const s16 x = F32_toRoundedInt(_position.x) - g_playerSpriteOffset.x;
   const s16 y = F32_toRoundedInt(_position.y) - g_playerSpriteOffset.y;
@@ -237,33 +263,8 @@ void createPlayer(u16 _palette, V2f32 _position) {
   data->sprite =
     SPR_addSpriteExSafe(&k_shipSprite, x, y, attributes, PLAYER_SPRITE_FLAGS);
 
-  g_player = createSceneActor(_position, data, &update, &draw, NULL, &destroy);
-}
-
-void doPlayerHit(Actor* _actor) {
-  PlayerData* data = (PlayerData*)getActorData(_actor);
-  f16 damageCooldown = data->damageCooldown;
-  u8 health = data->health;
-
-  if (health == 0 || damageCooldown > PLAYER_DAMAGE_COOLDOWN_DEFAULT) {
-    return;
-  }
-
-  damageCooldown = PLAYER_DAMAGE_COOLDOWN_DURATION;
-  health--;
-
-  data->health = health;
-  data->damageCooldown = damageCooldown;
-
-  if (health == 0) {
-    setActorState(_actor, ACTOR_STATE_INACTIVE);
-  }
-}
-
-u8 getPlayerRadius(const Actor* _actor) {
-  const PlayerData* data = (const PlayerData*)getActorData(_actor);
-
-  return data->radius;
+  g_player =
+    createSceneActor(&k_playerDefinition, _position, k_shipSprite.w / 2, data);
 }
 
 Actor* getPlayer() {

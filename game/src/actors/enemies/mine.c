@@ -22,8 +22,8 @@
 
 #include <genesis.h>
 
+#include "actors/categories.h"
 #include "actors/enemies/mine.h"
-#include "actors/player.h"
 #include "engine/actor.h"
 #include "engine/assert.h"
 #include "engine/scene.h"
@@ -37,30 +37,13 @@
 // global properties
 
 static V2s16 g_mineSpriteOffset;  // pixels
-static u8 g_mineExplosionRadius;  // pixels
+static u8 g_mineRadius;           // pixels
 
 typedef struct {
   Sprite* sprite;
 } MineData;
 
 // private functions
-
-static void update(Actor* _actor) {
-  Actor* player = getPlayer();
-
-  if (!isActorState(player, ACTOR_STATE_ACTIVE)) {
-    return;
-  }
-
-  const u8 radius = getPlayerRadius(player);
-  const f32 explodeRadius = FIX32(g_mineExplosionRadius + radius);
-  const f32 magnitude = getDistanceBetweenActors(_actor, player);
-
-  if (magnitude <= explodeRadius) {
-    setActorState(_actor, ACTOR_STATE_DESTROYED);
-    doPlayerHit(player);
-  }
-}
 
 static void draw(const Actor* _actor, const Camera* _camera) {
   const MineData* data = (const MineData*)getActorData(_actor);
@@ -82,12 +65,27 @@ static void stateChanged(Actor* _actor) {
   SPR_setVisibility(data->sprite, active ? AUTO_SLOW : HIDDEN);
 }
 
+static void collide(Actor* _actor, Actor* _other) {
+  setActorState(_actor, ACTOR_STATE_DESTROYED);
+}
+
 static void destroy(Actor* _actor) {
   MineData* data = (MineData*)getActorData(_actor);
 
   SPR_releaseSprite(data->sprite);
   free(data);
 }
+
+// constants
+
+static const ActorDefinition k_mineDefinition = {
+  .drawCallback = &draw,
+  .stateCallback = &stateChanged,
+  .collideCallback = &collide,
+  .destroyCallback = &destroy,
+  .cullMode = ACTOR_CULL_SCROLL,
+  .category = ACTOR_CATEGORY_ENEMY,
+};
 
 // public functions
 
@@ -96,7 +94,7 @@ void initMine() {
 
   g_mineSpriteOffset.x = spriteHalfWidth;
   g_mineSpriteOffset.y = k_mineSprite.h / 2;
-  g_mineExplosionRadius = spriteHalfWidth;
+  g_mineRadius = spriteHalfWidth;
 }
 
 void createMine(u16 _palette, V2f32 _position) {
@@ -111,5 +109,5 @@ void createMine(u16 _palette, V2f32 _position) {
   data->sprite =
     SPR_addSpriteExSafe(&k_mineSprite, x, y, attributes, MINE_SPRITE_FLAGS);
 
-  createSceneActor(_position, data, &update, &draw, &stateChanged, &destroy);
+  createSceneActor(&k_mineDefinition, _position, g_mineRadius, data);
 }

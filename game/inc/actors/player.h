@@ -33,13 +33,7 @@ void initPlayer();
 
 void createPlayer(u16 _palette, V2f32 _position);
 
-// actions
-
-void doPlayerHit(Actor* _actor);
-
 // properties
-
-u8 getPlayerRadius(const Actor* _actor);
 
 Actor* getPlayer();
 

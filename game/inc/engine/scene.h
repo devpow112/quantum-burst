@@ -64,11 +64,8 @@ void unloadScene();
 
 // actors
 
-Actor* createSceneActor(V2f32 _position, void* _data,
-                        ActorUpdateCallback _updateCallback,
-                        ActorDrawCallback _drawCallback,
-                        ActorStateCallback _stateCallback,
-                        ActorDestroyCallback _destroyCallback);
+Actor* createSceneActor(const ActorDefinition* _definition, V2f32 _position,
+                        u8 _radius, void* _data);
 
 // properties
 
