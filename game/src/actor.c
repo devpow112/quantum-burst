@@ -107,9 +107,17 @@ void* getActorData(const Actor* _actor) {
 V2f32 getDirectionTowardsActor(const Actor* _actor, const Actor* _target) {
   const V2f32 position1 = getActorPosition(_actor);
   const V2f32 position2 = getActorPosition(_target);
-  const s32 deltaX = (s32)(position1.x - position2.x);
-  const s32 deltaY = (s32)(position1.y - position2.y);
+  const s32 deltaX = (s32)(position2.x - position1.x);
+  const s32 deltaY = (s32)(position2.y - position1.y);
   const f32 magnitude = (f32)getApproximatedDistance(deltaX, deltaY);
+
+  // F32_div drops the divisor's low bits, so tiny distances would divide by 0
+  if (magnitude < FIX32(1)) {
+    const V2f32 none = {0, 0};
+
+    return none;
+  }
+
   const V2f32 direction = {
     F32_div((f32)deltaX, magnitude),  // x
     F32_div((f32)deltaY, magnitude)   // y
