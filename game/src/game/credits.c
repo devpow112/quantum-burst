@@ -25,6 +25,10 @@
 #include "game.h"
 #include "utilities.h"
 
+// constants
+
+#define CREDITS_DURATION (FIX16(8))  // seconds
+
 // private functions
 
 static void setUpGameCredits() {
@@ -39,7 +43,7 @@ void processGameCredits() {
   setUpGameCredits();
   showText("CREDITS", 14);
 
-  u16 timer = 500;
+  u16 timer = secondsToFrames(CREDITS_DURATION);
 
   while (isGameState(STATE_CREDITS)) {
     timer--;
