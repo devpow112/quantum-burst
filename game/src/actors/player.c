@@ -169,14 +169,14 @@ static void draw(const Actor* _actor, const Camera* _camera) {
   SpriteVisibility visibility;
 
   if (data->damageCooldown > 0) {
-    visibility = SPR_isVisible(sprite, FALSE) ? HIDDEN : VISIBLE;
+    visibility = SPR_isVisible(sprite, FALSE) ? HIDDEN : AUTO_SLOW;
   } else {
-    visibility = VISIBLE;
+    visibility = AUTO_SLOW;
   }
 
   SPR_setVisibility(sprite, visibility);
 
-  if (visibility != VISIBLE) {
+  if (visibility == HIDDEN) {
     return;
   }
 
