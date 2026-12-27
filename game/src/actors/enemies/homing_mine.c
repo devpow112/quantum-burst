@@ -54,6 +54,11 @@ typedef struct {
 static void update(Actor* _actor, const Stage* _stage) {
   HomingMineData* data = (HomingMineData*)getActorData(_actor);
   Actor* player = data->player;
+
+  if (!isActorState(player, ACTOR_STATE_ACTIVE)) {
+    return;
+  }
+
   const u8 radius = getPlayerRadius(player);
   const f32 homingRadius = FIX32(g_homingMineHomingRadius + radius);
   const f32 explodeRadius = FIX32(g_homingMineExplosionRadius + radius);
@@ -84,6 +89,13 @@ static void draw(const Actor* _actor, const Camera* _camera) {
   const s16 positionY = F32_toRoundedInt(position.y) - offsetY;
 
   SPR_setPosition(sprite, positionX, positionY);
+}
+
+static void stateChanged(Actor* _actor) {
+  const HomingMineData* data = (const HomingMineData*)getActorData(_actor);
+  const bool active = isActorState(_actor, ACTOR_STATE_ACTIVE);
+
+  SPR_setVisibility(data->sprite, active ? AUTO_SLOW : HIDDEN);
 }
 
 static void destroy(Actor* _actor) {
@@ -119,5 +131,5 @@ void createHomingMine(u16 _palette, V2f32 _position, Actor* _player) {
   data->sprite = SPR_addSpriteExSafe(&k_mineSprite, x, y, attributes,
                                      HOMING_MINE_SPRITE_FLAGS);
 
-  createManagedActor(_position, data, &update, &draw, &destroy);
+  createManagedActor(_position, data, &update, &draw, &stateChanged, &destroy);
 }

@@ -41,6 +41,7 @@ typedef struct _Actor Actor;
 
 typedef void (*ActorUpdateCallback)(Actor* _actor, const Stage* _stage);
 typedef void (*ActorDrawCallback)(const Actor* _actor, const Camera* _camera);
+typedef void (*ActorStateCallback)(Actor* _actor);
 typedef void (*ActorDestroyCallback)(Actor* _actor);
 
 struct _Actor {
@@ -49,6 +50,7 @@ struct _Actor {
   void* data;
   ActorUpdateCallback updateCallback;
   ActorDrawCallback drawCallback;
+  ActorStateCallback stateCallback;
   ActorDestroyCallback destroyCallback;
 };
 
@@ -57,11 +59,13 @@ struct _Actor {
 Actor* createActor(V2f32 _position, void* _data,
                    ActorUpdateCallback _updateCallback,
                    ActorDrawCallback _drawCallback,
+                   ActorStateCallback _stateCallback,
                    ActorDestroyCallback _destroyCallback);
 
 void setUpActor(Actor* _actor, V2f32 _position, void* _data,
                 ActorUpdateCallback _updateCallback,
                 ActorDrawCallback _drawCallback,
+                ActorStateCallback _stateCallback,
                 ActorDestroyCallback _destroyCallback);
 
 void updateActor(Actor* _actor, const Stage* _stage);

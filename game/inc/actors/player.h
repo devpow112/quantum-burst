@@ -41,6 +41,4 @@ void doPlayerHit(Actor* _actor);
 
 u8 getPlayerRadius(const Actor* _actor);
 
-bool isPlayerDead(const Actor* _actor);
-
 #endif  // __QUANTUM_BURST_ACTORS_PLAYER_H__

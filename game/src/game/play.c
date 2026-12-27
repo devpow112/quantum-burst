@@ -154,7 +154,7 @@ void processGamePlay() {
       updateActors(&g_stage);
       updateCamera(&g_camera);
 
-      if (isPlayerDead(g_player)) {
+      if (!isActorState(g_player, ACTOR_STATE_ACTIVE)) {
         setGameState(STATE_CREDITS);
       }
     }
