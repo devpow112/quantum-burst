@@ -30,6 +30,12 @@
 
 // entity
 
+typedef enum {
+  ACTOR_STATE_ACTIVE,
+  ACTOR_STATE_INACTIVE,
+  ACTOR_STATE_DESTROYED
+} ActorState;
+
 struct _Actor;
 typedef struct _Actor Actor;
 
@@ -39,6 +45,7 @@ typedef void (*ActorDestroyCallback)(Actor* _actor);
 
 struct _Actor {
   V2f32 position;
+  ActorState state;
   void* data;
   ActorUpdateCallback updateCallback;
   ActorDrawCallback drawCallback;
@@ -74,6 +81,10 @@ f32 getActorPositionX(const Actor* _actor);
 f32 getActorPositionY(const Actor* _actor);
 
 void setActorPosition(Actor* _actor, V2f32 _position);
+
+bool isActorState(const Actor* _actor, ActorState _state);
+
+void setActorState(Actor* _actor, ActorState _state);
 
 void* getActorData(const Actor* _actor);
 

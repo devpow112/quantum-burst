@@ -45,6 +45,7 @@ void setUpActor(Actor* _actor, V2f32 _position, void* _data,
                 ActorDrawCallback _drawCallback,
                 ActorDestroyCallback _destroyCallback) {
   _actor->position = _position;
+  _actor->state = ACTOR_STATE_ACTIVE;
   _actor->data = _data;
   _actor->updateCallback = _updateCallback;
   _actor->drawCallback = _drawCallback;
@@ -52,7 +53,8 @@ void setUpActor(Actor* _actor, V2f32 _position, void* _data,
 }
 
 void updateActor(Actor* _actor, const Stage* _stage) {
-  if (_actor == NULL || _actor->updateCallback == NULL || _stage == NULL) {
+  if (_actor == NULL || _actor->updateCallback == NULL || _stage == NULL ||
+      _actor->state != ACTOR_STATE_ACTIVE) {
     return;
   }
 
@@ -60,7 +62,8 @@ void updateActor(Actor* _actor, const Stage* _stage) {
 }
 
 void drawActor(const Actor* _actor, const Camera* _camera) {
-  if (_actor == NULL || _actor->drawCallback == NULL || _camera == NULL) {
+  if (_actor == NULL || _actor->drawCallback == NULL || _camera == NULL ||
+      _actor->state != ACTOR_STATE_ACTIVE) {
     return;
   }
 
@@ -72,6 +75,7 @@ void tearDownActor(Actor* _actor) {
     _actor->destroyCallback(_actor);
   }
 
+  _actor->state = ACTOR_STATE_DESTROYED;
   _actor->data = NULL;
 }
 
@@ -98,6 +102,14 @@ f32 getActorPositionY(const Actor* _actor) {
 
 void setActorPosition(Actor* _actor, V2f32 _position) {
   _actor->position = _position;
+}
+
+bool isActorState(const Actor* _actor, ActorState _state) {
+  return _actor->state == _state;
+}
+
+void setActorState(Actor* _actor, ActorState _state) {
+  _actor->state = _state;
 }
 
 void* getActorData(const Actor* _actor) {

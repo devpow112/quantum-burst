@@ -44,8 +44,4 @@ void drawManagedActors(const Camera* _camera);
 
 void destroyManagedActors();
 
-// properties
-
-void setManagedActorCleanUp(Actor* _actor);
-
 #endif  // __QUANTUM_BURST_MANAGED_ACTOR_H__
