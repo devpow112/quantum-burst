@@ -1,0 +1,49 @@
+diff --git a/makefile.gen b/makefile.gen
+index b516295c..b7258fa8 100644
+--- a/makefile.gen
++++ b/makefile.gen
+@@ -212,14 +212,14 @@ $(SRC_DIR)/rom_header.c: | $(SRC_LIB)/boot/rom_header.c
+ 	$(CP) $| $@
+ 
+ 
+-# source / resource compilation
+-$(OUT_DIR)/%.o: %.c $(DEP_DIR)/%.d
+-	@$(MKDIR) -p $(dir $@)
+-	$(CC) $(CFLAGS) -c $< -o $@
++# source / resource compilation (deps generated as a side effect so make never has to restart)
++$(OUT_DIR)/%.o: %.c | $(RES_O)
++	@$(MKDIR) -p $(dir $@) $(dir $(DEP_DIR)/$*.d)
++	$(CC) $(CFLAGS) -MMD -MP -MT $@ -MT $(OUT_DIR)/$*.lst -MF $(DEP_DIR)/$*.d -c $< -o $@
+ 
+-$(OUT_DIR)/%.o: %.s $(DEP_DIR)/%.d
+-	@$(MKDIR) -p $(dir $@)
+-	$(CC) $(AFLAGS) -c $< -o $@
++$(OUT_DIR)/%.o: %.s
++	@$(MKDIR) -p $(dir $@) $(dir $(DEP_DIR)/$*.d)
++	$(CC) $(AFLAGS) -MMD -MP -MT $@ -MF $(DEP_DIR)/$*.d -c $< -o $@
+ 
+ $(OUT_DIR)/%.o: %.asm
+ 	@$(MKDIR) -p $(dir $@)
+@@ -244,21 +244,11 @@ $(OUT_DIR)/%.o: %.res
+ 
+ 
+ # listing files
+-$(OUT_DIR)/%.lst: %.c $(DEP_DIR)/%.d
++$(OUT_DIR)/%.lst: %.c | $(RES_O)
+ 	@$(MKDIR) -p $(dir $@)
+ 	$(CC) $(CFLAGS) -S -c $< -o $@
+ 
+ 
+-# deps files (we want resource to be generated first)
+-$(DEP_DIR)/%.d: %.c $(RES_O)
+-	@$(MKDIR) -p $(dir $@)
+-	$(CC) $(CFLAGS) $< -E -MG -MM -MP -MT $(OUT_DIR)/$*.o -MF $(DEP_DIR)/$*.d
+-
+-$(DEP_DIR)/%.d: %.s
+-	@$(MKDIR) -p $(dir $@)
+-	$(CC) $(AFLAGS) $< -E -MG -MM -MP -MT $(OUT_DIR)/$*.o -MF $(DEP_DIR)/$*.d
+-
+-
+ ifeq ($(CLEAN),FALSE)
+ -include $(DEPS)
+ endif
