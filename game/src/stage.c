@@ -38,7 +38,10 @@ void initStage() {
 }
 
 void setUpStage(Stage* _stage, u16 _palette) {
-  const u16 attributes = TILE_ATTR(_palette, FALSE, FALSE, FALSE);
+  VDP_loadTileSet(&k_stage1TileSet, TILE_USER_INDEX, DMA);
+
+  const u16 attributes =
+    TILE_ATTR_FULL(_palette, FALSE, FALSE, FALSE, TILE_USER_INDEX);
 
   _stage->map = MAP_create(&k_stage1Map, BG_B, attributes);
 
