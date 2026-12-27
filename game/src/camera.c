@@ -40,17 +40,13 @@ void initCamera() {
 
 void setUpCamera(Camera* _camera, CameraPositionCallback _positionCallback,
                  bool _evaluateCallback) {
-  V2f32 position;
-
-  if (_positionCallback != NULL && _evaluateCallback) {
-    position = _positionCallback();
-  } else {
-    position.x = 0;
-    position.y = position.x;
-  }
-
   _camera->positionCallback = _positionCallback;
-  _camera->position = position;
+  _camera->position.x = 0;
+  _camera->position.y = 0;
+
+  if (_evaluateCallback) {
+    updateCamera(_camera);
+  }
 }
 
 void updateCamera(Camera* _camera) {
