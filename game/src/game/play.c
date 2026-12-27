@@ -49,6 +49,11 @@ static void setUpGamePlay() {
   VDP_resetScreen();
   loadScene(&k_scene1);
 
+#ifdef DEBUG
+  PAL_setColor(PAL3 * 16 + 15, RGB24_TO_VDPCOLOR(0xFFFF00));
+  VDP_setTextPalette(PAL3);
+#endif
+
   g_paused = FALSE;
 }
 
@@ -67,6 +72,10 @@ static void tearDownGamePlay() {
   JOY_setEventHandler(NULL);
   unloadScene();
   updateGamePlay();
+
+#ifdef DEBUG
+  VDP_setTextPalette(PAL0);
+#endif
 }
 
 // public functions
