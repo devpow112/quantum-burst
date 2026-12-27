@@ -35,9 +35,9 @@ void initCamera() {
   g_cameraOffset.y = FIX32(VDP_getScreenHeight() / 2);
 }
 
-void setUpCamera(Camera* _camera, CameraPositionCallback _positionCallback,
+void setUpCamera(Camera* _camera, CameraTargetCallback _targetCallback,
                  bool _evaluateCallback) {
-  _camera->positionCallback = _positionCallback;
+  _camera->targetCallback = _targetCallback;
   _camera->position.x = 0;
   _camera->position.y = 0;
 
@@ -47,16 +47,16 @@ void setUpCamera(Camera* _camera, CameraPositionCallback _positionCallback,
 }
 
 void updateCamera(Camera* _camera) {
-  CameraPositionCallback positionCallback = _camera->positionCallback;
+  CameraTargetCallback targetCallback = _camera->targetCallback;
 
-  if (positionCallback == NULL) {
+  if (targetCallback == NULL) {
     return;
   }
 
-  const V2f32 newPosition = positionCallback();
+  const V2f32 target = targetCallback();
   const V2f32 position = {
-    newPosition.x - g_cameraOffset.x,  // x
-    newPosition.y - g_cameraOffset.y   // y
+    target.x - g_cameraOffset.x,  // x
+    target.y - g_cameraOffset.y   // y
   };
 
   _camera->position = position;

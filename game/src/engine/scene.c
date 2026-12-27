@@ -221,23 +221,23 @@ void loadScene(const SceneDefinition* _definition) {
 
   PAL_setPalette(spritePaletteIndex, _definition->spritePalette->data, DMA);
   setUpStage(&g_sceneStage, &_definition->stage,
-             _definition->cameraPositionCallback);
+             _definition->cameraTargetCallback);
 
   if (_definition->setUpCallback != NULL) {
     _definition->setUpCallback();
   }
 
-  const SceneActorDefinition* actor = _definition->actors;
-  u16 count = _definition->actorCount;
+  const SceneSpawn* spawn = _definition->spawns;
+  u16 count = _definition->spawnCount;
 
   while (count--) {
     const V2f32 position = {
-      FIX32(actor->position.x),  // x
-      FIX32(actor->position.y)   // y
+      FIX32(spawn->position.x),  // x
+      FIX32(spawn->position.y)   // y
     };
 
-    actor->create(spritePaletteIndex, position);
-    actor++;
+    spawn->create(spritePaletteIndex, position);
+    spawn++;
   }
 
   updateStage(&g_sceneStage);

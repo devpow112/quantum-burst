@@ -27,18 +27,18 @@
 
 // entity
 
-typedef V2f32 (*CameraPositionCallback)();
+typedef V2f32 (*CameraTargetCallback)();
 
 typedef struct {
   V2f32 position;
-  CameraPositionCallback positionCallback;
+  CameraTargetCallback targetCallback;
 } Camera;
 
 // life-cycle
 
 void initCamera();
 
-void setUpCamera(Camera* _camera, CameraPositionCallback _positionCallback,
+void setUpCamera(Camera* _camera, CameraTargetCallback _targetCallback,
                  bool _evaluateCallback);
 
 void updateCamera(Camera* _camera);

@@ -42,21 +42,21 @@
 typedef u8 SceneEdges;
 
 typedef void (*SceneCallback)();
-typedef void (*SceneActorCreateCallback)(u16 _palette, V2f32 _position);
+typedef void (*SceneSpawnCallback)(u16 _palette, V2f32 _position);
 
 typedef struct {
-  SceneActorCreateCallback create;
+  SceneSpawnCallback create;
   V2s16 position;  // pixels
-} SceneActorDefinition;
+} SceneSpawn;
 
 typedef struct {
   StageDefinition stage;
   const Palette* spritePalette;
   u16 spritePaletteIndex;
-  const SceneActorDefinition* actors;
-  u16 actorCount;
+  const SceneSpawn* spawns;
+  u16 spawnCount;
   SceneEdges destroyEdges;  // actors culled past these edges are destroyed
-  CameraPositionCallback cameraPositionCallback;
+  CameraTargetCallback cameraTargetCallback;
   SceneCallback setUpCallback;   // after the stage, before actors spawn
   SceneCallback updateCallback;  // before actors update
 } SceneDefinition;
